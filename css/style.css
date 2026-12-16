@@ -1,7 +1,8 @@
 /* ==========================================================================
    CODE SKETCHERZ — DESIGN SYSTEM
    One stylesheet, one set of tokens. Light + dark themes are driven entirely
-   by the custom properties below (html[data-theme]). No !important overrides.
+   by the custom properties below (html[data-theme]); a few state/accessibility
+   overrides intentionally use !important where they must beat component styles.
 
    01  Tokens (colour, type, space, motion)
    02  Base + deck / panel mechanics
@@ -12,9 +13,8 @@
    07  Services
    08  Our Work
    09  Testimonials
-   10  About Us / Team
-   11  Contact
-   12  Footer
+   10  Contact
+      12  Footer
    13  Next-section trigger
    14  Responsive refinements
    15  Reduced motion
@@ -833,12 +833,12 @@ h2 .period {
    at mid-left and mid-right, two in the bottom band (one large lower-left, one
    smaller towards bottom-centre/right). Larger cards sit further from the copy,
    smaller ones tuck in closer; spacing is deliberately uneven. */
-.card-web       { --l: 22%;   --t: 1%;   --w: min(8.4%, 13vh);   --rot: -8deg; --float: 10s;   --delay: 0s; }
-.card-ux        { --l: 69%;   --t: 0%;   --w: min(6.2%, 9.5vh);    --rot: 6deg;  --float: 11s;   --delay: -3s; }
-.card-software  { --l: 15%;   --t: 44%;  --w: min(4.8%, 7.5vh);  --rot: 5deg;  --float: 9s;    --delay: -2s; }
-.card-marketing { --r: 15%;    --t: 36%;  --w: min(6.2%, 10vh);   --rot: -6deg; --float: 10.5s; --delay: -5s; }
-.card-brand     { --l: 22%;   --b: 0%;   --w: min(8%, 12.5vh);   --rot: -5deg; --float: 12s;   --delay: -4s; }
-.card-consulting{ --l: 72%;   --b: 1%;   --w: min(5.6%, 9vh);    --rot: 7deg;  --float: 11.5s; --delay: -6s; }
+.card-web       { --l: 22%;   --t: 1%;   --w: 100px;   --rot: -8deg; --float: 10s;   --delay: 0s; }
+.card-ux        { --l: 72%;   --t: 0%;   --w: 100px;    --rot: 6deg;  --float: 11s;   --delay: -3s; }
+.card-software  { --l: 15%;   --t: 36%;  --w: 100px;  --rot: 5deg;  --float: 9s;    --delay: -2s; }
+.card-marketing { --r: 15%;    --t: 36%;  --w: 100px;   --rot: -6deg; --float: 10.5s; --delay: -5s; }
+.card-brand     { --l: 72%;   --b: 0%;   --w: 100px;   --rot: -5deg; --float: 12s;   --delay: -4s; }
+.card-consulting{ --l: 22%;   --b: 1%;   --w: 100px;    --rot: 7deg;  --float: 11.5s; --delay: -6s; }
 
 /* Narrow laptops / landscape tablets (961-1180px): the copy is a larger share
    of the width, so the cards slide outward to keep the centre clear. */
@@ -851,16 +851,33 @@ h2 .period {
   .card-marketing { --r: 5%; }
 }
 
+
+
+
 .market-art {
-  position: relative;
-  display: block;
-  width: 100%;
-  aspect-ratio: 1 / 1.05;
-  border-radius: 12px;
-  overflow: hidden;
-  container-type: inline-size;    /* artwork scales with its card via cqw units */
-  box-shadow: 0 10px 20px -12px rgba(0, 0, 0, 0.5);
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1.05;
+    border-radius: 0;
+    overflow: visible;
+    container-type: inline-size;
+    background: transparent;
+    box-shadow: none;
 }
+
+/* Transparent hero service images */
+.market-art img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    transform: scale(1.15);
+}
+
 .market-caption {
   display: block;
   width: max-content;
@@ -1142,253 +1159,12 @@ h2 .period {
   color: var(--ink);
   margin: 0;
 }
-.work-filter-pills {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--s-2);
-}
-.filter-pill {
-  min-height: 38px;
-  padding: 0 16px;
-  border: 1px solid rgba(20, 20, 22, 0.25);
-  border-radius: 999px;
-  background: transparent;
-  color: #141416;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  cursor: pointer;
-  transition: background-color var(--t-fast) ease, color var(--t-fast) ease, border-color var(--t-fast) ease;
-}
-.filter-pill:hover,
-.filter-pill.is-active {
-  background: #141416;
-  color: #FFC928;
-  border-color: #141416;
-}
-
-.projects-showcase-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--s-6) var(--s-5);
-}
 .service-card:hover .service-arrow,
 .btn-solid-pill:hover span,
 .footer-link-arrow:hover span {
   transform: none;
   opacity: 1;
 }
-/* Completely disable popping-up box/shadow/transform on #work cards */
-.project-showcase-card,
-.project-showcase-card:hover {
-  transform: none !important;
-  box-shadow: none !important;
-  background: transparent !important;
-}
-.project-showcase-card {
-  display: flex;
-  flex-direction: column;
-  cursor: pointer;
-  border-radius: 16px;
-  transition: border-color var(--t-fast) ease, box-shadow var(--t-fast) ease;
-}
-.project-showcase-card.is-hidden {
-  display: none;
-}
-.project-media-slot {
-  position: relative;
-  display: block;
-  aspect-ratio: 4 / 3;
-  overflow: hidden;
-  border-radius: var(--radius-m);
-  background: linear-gradient(135deg, #1c1c20, #2b2b31);
-}
-.project-thumb {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  transition: transform 700ms var(--ease);
-}
-.project-showcase-card:hover .project-thumb {
-  transform: scale(1.04);
-}
-.project-badge {
-  position: absolute;
-  left: var(--s-3);
-  top: var(--s-3);
-  padding: 5px 10px;
-  border-radius: 999px;
-  background: var(--yellow);
-  color: #141416;
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-.project-body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-2);
-  flex: 1;
-}
-.project-slot-tag {
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--on-block-muted);
-}
-.project-body h4 {
-  font-size: 1.5rem;
-  font-weight: 600;
-  line-height: 1.15;
-  letter-spacing: -0.03em;
-  color: var(--ink);
-  margin: 0;
-}
-.project-body p {
-  font-size: var(--fs-small);
-  line-height: 1.55;
-  color: var(--on-block-muted);
-  max-width: 42ch;
-  margin: 0;
-}
-.project-link-btn {
-  position: relative;
-  margin-top: auto;
-  align-self: flex-start;
-  display: inline-flex;
-  align-items: center;
-  padding: 6px 0 4px;
-  border: 0;
-  border-bottom: 1.5px solid rgba(20, 20, 22, 0.35);
-  background: transparent;
-  color: inherit;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  cursor: pointer;
-  transition: border-color var(--t-fast) ease, opacity var(--t-fast) ease;
-}
-.project-showcase-card:hover .project-link-btn {
-  border-bottom-color: #141416;
-}
-
-/* Project Preview Modal */
-.project-preview-modal {
-  position: fixed;
-  inset: 0;
-  z-index: 900;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  padding: var(--gutter);
-}
-.project-preview-modal.is-open {
-  display: flex;
-}
-.ppm-backdrop {
-  position: absolute;
-  inset: 0;
-  background: rgba(14, 14, 16, 0.75);
-  backdrop-filter: blur(6px);
-}
-.ppm-dialog {
-  position: relative;
-  z-index: 1;
-  width: min(760px, 100%);
-  max-height: 88vh;
-  overflow-y: auto;
-  background: var(--bg);
-  color: var(--text);
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  box-shadow: 0 28px 64px -16px rgba(0, 0, 0, 0.45);
-}
-.ppm-close {
-  position: absolute;
-  top: 14px;
-  right: 14px;
-  z-index: 2;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: 1px solid var(--line);
-  background: var(--bg);
-  color: var(--text);
-  font-size: 0.95rem;
-  cursor: pointer;
-}
-.ppm-media img {
-  width: 100%;
-  max-height: 360px;
-  object-fit: cover;
-  display: block;
-}
-.ppm-content {
-  padding: clamp(20px, 3vw, 32px);
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-3);
-}
-.ppm-tag {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  color: var(--accent);
-}
-.ppm-content h3 {
-  font-size: clamp(1.4rem, 2.4vw, 1.9rem);
-  margin: 0;
-}
-.ppm-content p {
-  font-size: var(--fs-body);
-  line-height: 1.6;
-  color: var(--text);
-  opacity: 0.9;
-}
-.ppm-deliverables {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  color: var(--text-muted);
-}
-.ppm-actions {
-  margin-top: var(--s-2);
-}
-.btn-solid-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 24px;
-  border: none;
-  border-radius: 999px;
-  background: var(--yellow);
-  color: #141416;
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  cursor: pointer;
-  transition: transform var(--t-fast) ease, background-color var(--t-fast) ease;
-}
-.btn-solid-pill:hover {
-  transform: translateY(-2px);
-  background: #e6b420;
-}
-.btn-solid-pill span {
-  display: inline-block;
-  transition: transform var(--t-fast) ease;
-}
-.btn-solid-pill:hover span {
-  transform: none;
-}
-
 /* ==========================================================================
    09  TESTIMONIALS (#testimonial)
    ========================================================================== */
@@ -1480,106 +1256,6 @@ h2 .period {
   letter-spacing: 0.04em;
   color: var(--on-block-muted);
 }
-
-/* ==========================================================================
-   10  ABOUT US / TEAM
-   ========================================================================== */
-.sketcherz-squad-wrapper {
-  position: relative;
-  overflow: hidden;
-  padding: clamp(28px, 4vw, 64px) 0;
-  background: #FFC928;
-  /* full-bleed band: the strip runs edge to edge across the yellow block */
-  width: calc(100% + 2 * var(--gutter));
-  max-width: none;
-  margin-inline: calc(-1 * var(--gutter));
-  border-radius: 0;
-  border: 0;
-}
-.team-reel-header {
-  margin-bottom: var(--s-5);
-}
-.sketcherz-squad-wrapper .team-reel-header {
-  padding-inline: clamp(20px, 3vw, 48px);
-}
-.team-reel-header h3 {
-  margin: 6px 0 0;
-  font-size: clamp(1.5rem, 2.5vw, 2.1rem);
-  color: #141416;
-}
-
-/* Ensure second word inside #aboutus EXPLORE CONTACT button is visible */
-#aboutus .cs-next-trigger .brush-paint-word {
-  opacity: 1 !important;
-  visibility: visible !important;
-}
-.squad-header { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--s-3); margin-bottom: var(--s-7); padding-inline: clamp(20px, 3vw, 48px); }
-.squad-header > span { font-family: var(--font-mono); font-size: var(--fs-label); letter-spacing: 0.14em; color: var(--card-squad); }
-.squad-code-title {
-  font-size: clamp(3.5rem, 11vw, 9rem);
-  font-weight: 600;
-  line-height: 0.9;
-  letter-spacing: -0.04em;
-  color: #000000;
-}
-.squad-subtitle { color: var(--card-squad); }
-.squad-subtitle strong { color: var(--accent-on-squad); font-weight: 600; letter-spacing: 0.1em; }
-
-/* ---- Team marquee: seamless infinite right-to-left card strip ---- */
-.sk-marquee {
-  --sk-card-w: clamp(220px, 20vw, 340px);
-  --sk-gap: clamp(14px, 1.5vw, 26px);
-  overflow-x: clip;                    /* clip (not hidden) so focus can never scroll the strip */
-  overflow-y: visible;
-}
-.sk-track {
-  position: relative;
-  display: flex;
-  width: max-content;
-  will-change: transform;
-  backface-visibility: hidden;
-}
-.sk-group { display: flex; flex: none; margin: 0; padding: 0; list-style: none; }
-.sk-card {
-  flex: none;
-  width: var(--sk-card-w);
-  margin-right: var(--sk-gap);       /* gap lives on the card so both groups are exactly equal width */
-}
-.sk-portrait {
-  position: relative;
-  aspect-ratio: 3 / 4;
-  overflow: hidden;
-  background: color-mix(in srgb, var(--card-text) 9%, var(--card-bg));
-}
-.sk-portrait img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center top;
-  color: transparent;                /* hide alt text if an image is missing */
-  font-size: 0;
-  transform: scale(1.001);
-  transition: transform 700ms var(--ease), filter 500ms ease;
-}
-.sk-card:hover .sk-portrait img,
-.sk-card:focus-within .sk-portrait img { transform: scale(1.05); }
-.sk-meta { display: flex; flex-direction: column; gap: 4px; padding-top: var(--s-4); min-width: 0; }
-.sk-meta h4 { font-size: clamp(1.125rem, 0.9vw + 0.9rem, 1.5rem); font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; color: #000000; }
-.sk-meta p { font-size: var(--fs-small); line-height: 1.4; color: var(--card-squad); }
-.sk-socials { display: flex; gap: var(--s-1); margin: var(--s-2) 0 0 -8px; }
-.sk-socials a { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: var(--card-squad); transition: color var(--t-fast) ease, background-color var(--t-fast) ease; }
-.sk-socials a:hover { color: var(--card-text-squad); background: color-mix(in srgb, var(--card-text) 10%, transparent); }
-.sk-socials a:focus-visible { outline: 2px solid var(--accent-on-card); outline-offset: 0; }
-
-/* Reduced motion: no marquee — a plain, swipeable row of the eight originals */
-.sk-marquee.is-static { overflow-x: auto; scroll-snap-type: x proximity; padding-inline: var(--sk-gap); }
-.sk-marquee.is-static .sk-track { transform: none !important; will-change: auto; }
-.sk-marquee.is-static .sk-group[aria-hidden="true"] { display: none; }
-.sk-marquee.is-static .sk-card { scroll-snap-align: start; }
-
-@media (max-width: 1024px) { .sk-marquee { --sk-card-w: clamp(210px, 30vw, 290px); } }
-@media (max-width: 640px)  { .sk-marquee { --sk-card-w: clamp(180px, 58vw, 250px); --sk-gap: 14px; } }
 
 /* ==========================================================================
    11  CONTACT
@@ -1746,7 +1422,6 @@ h2 .period {
 .footer-brand-meta { display: flex; flex-direction: column; gap: 2px; }
 .footer-brand-title { font-size: 1.2rem; font-weight: 700; letter-spacing: 0.03em; line-height: 1.1; }
 .footer-brand-sub,
-.footer-brand-copyright,
 .footer-bottom-bar { font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.11em; color: var(--footer-muted); }
 .footer-brand-sub { text-transform: uppercase; }
 
@@ -2003,19 +1678,18 @@ h2 .period {
   .marketplace-center { width: min(560px, 100%); }
   .marketplace-center h1 { font-size: clamp(2.375rem, 9vw, 4rem); }
   .card-web       { --l: 6%;   --t: 26px; --b: auto; --r: auto; --w: clamp(66px, 13vw, 104px);  --rot: -8deg; }
-  .card-ux        { --l: 44%;  --t: 0px;  --b: auto; --r: auto; --w: clamp(42px, 7.5vw, 68px);  --rot: 6deg; }
-  .card-software  { --r: 12%;  --t: 42px; --b: auto; --l: auto; --w: clamp(48px, 9vw, 76px);    --rot: 7deg; }
-  .card-brand     { --l: 12%;  --b: 20px; --t: auto; --r: auto; --w: clamp(62px, 12vw, 96px);   --rot: -5deg; }
-  .card-marketing { --l: 52%;  --b: 0px;  --t: auto; --r: auto; --w: clamp(40px, 7.5vw, 62px);  --rot: 8deg; }
-  .card-consulting{ --r: 6%;   --b: 30px; --t: auto; --l: auto; --w: clamp(62px, 12vw, 98px);   --rot: -7deg; }
+  .card-ux        { --l: 44%;  --t: 0px;  --b: auto; --r: auto; ---w: clamp(66px, 13vw, 104px);  --rot: 6deg; }
+  .card-software  { --r: 12%;  --t: 42px; --b: auto; --l: auto; --w: clamp(66px, 13vw, 104px);   --rot: 7deg; }
+  .card-brand     { --l: 12%;  --b: 20px; --t: auto; --r: auto; --w: clamp(66px, 13vw, 104px);   --rot: -5deg; }
+  .card-marketing { --l: 52%;  --b: 0px;  --t: auto; --r: auto; --w: clamp(66px, 13vw, 104px);   --rot: 8deg; }
+  .card-consulting{ --r: 6%;   --b: 30px; --t: auto; --l: auto; --w: clamp(66px, 13vw, 104px);    --rot: -7deg; }
 
   .studio-grid-layout,
   .contact-wrapper { grid-template-columns: 1fr; }
   .services-intro { grid-template-columns: 1fr; gap: var(--s-4); }
   .services-intro p { justify-self: start; }
   .services-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .work-grid,
-  .projects-showcase-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .work-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
   .zigzag-item,
   .zigzag-item.zigzag-reversed { grid-template-columns: 1fr; gap: var(--s-4); }
@@ -2051,11 +1725,11 @@ h2 .period {
   :root { --band: 132px; }
   .market-card { gap: 4px; }
   .card-web       { --l: 4%;   --t: 12px; --w: clamp(54px, 18vw, 76px);  --rot: -8deg; }
-  .card-ux        { --l: 41%;  --t: 0px;  --w: clamp(38px, 11vw, 50px);  --rot: 6deg; }
-  .card-software  { --r: 9%;   --t: 30px; --w: clamp(42px, 13vw, 58px);  --rot: 7deg; }
-  .card-brand     { --l: 9%;   --b: 14px; --w: clamp(50px, 17vw, 70px);  --rot: -5deg; }
-  .card-marketing { --l: 49%;  --b: 0px;  --w: clamp(36px, 10.5vw, 48px); --rot: 8deg; }
-  .card-consulting{ --r: 5%;   --b: 22px; --w: clamp(54px, 18vw, 74px);  --rot: -7deg; }
+  .card-ux        { --l: 41%;  --t: 0px;  --w: clamp(54px, 18vw, 76px);  --rot: 6deg; }
+  .card-software  { --r: 9%;   --t: 30px; --w: clamp(54px, 18vw, 76px);  --rot: 7deg; }
+  .card-brand     { --l: 9%;   --b: 14px; --w: clamp(54px, 18vw, 76px);  --rot: -5deg; }
+  .card-marketing { --l: 41%;  --b: 0px;  --w: clamp(54px, 18vw, 76px); --rot: 8deg; }
+  .card-consulting{ --r: 5%;   --b: 22px; --w: clamp(54px, 18vw, 76px);  --rot: -7deg; }
   .marketplace-center { padding-block: 0; gap: var(--s-2); }
   .hero-mantra { font-size: 0.6875rem; letter-spacing: 0.16em; }
   .market-caption { font-size: 0.5625rem; letter-spacing: 0.03em; max-width: 12ch; }
@@ -2068,26 +1742,7 @@ h2 .period {
   .pillar-item { grid-template-columns: 40px minmax(0, 1fr); }
   .comparison-row { grid-template-columns: 1fr; }
   .services-grid,
-  .work-grid,
-  .projects-showcase-grid { grid-template-columns: 1fr; }
-
-  /* Featured Works category filters: two even columns, text wraps instead
-     of clipping/overlapping, tap targets stay comfortable. */
-  .work-filter-bar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); }
-  .work-filter-pill {
-    height: auto;
-    min-height: 44px;
-    padding: 10px var(--s-3);
-    border-radius: var(--radius-l);
-    white-space: normal;
-    word-break: break-word;
-    overflow-wrap: anywhere;
-    line-height: 1.25;
-    text-align: center;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
+  .work-grid { grid-template-columns: 1fr; }
   .service-card { min-height: 0; gap: var(--s-4); }
   .service-card h3 { margin-top: var(--s-5); }
   .service-arrow { opacity: 1; transform: none; }
@@ -2175,4 +1830,240 @@ h2 .period {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+
+/* ==========================================================================
+   REQUESTED UPDATES — project feature panels, back navigation and contact
+   ========================================================================== */
+.section-back-trigger:focus-visible,
+.project-feature-link:focus-visible,
+.contact-method-option:focus-within {
+  outline: 2px solid var(--yellow);
+  outline-offset: 4px;
+}
+.projects-showcase-list {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(22px, 3vw, 42px);
+  width: 100%;
+}
+.project-feature {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(260px, .75fr);
+  align-items: center;
+  gap: clamp(26px, 5vw, 76px);
+  min-height: min(68vh, 650px);
+  padding: clamp(24px, 4vw, 58px);
+  border: 1px solid var(--card-line);
+  border-radius: var(--radius-l);
+  background: var(--card-bg);
+  color: var(--card-text);
+  overflow: hidden;
+}
+.project-feature:nth-child(even) .project-feature-media { order: 2; }
+.project-feature:nth-child(even) {
+  grid-template-columns: minmax(260px, .75fr) minmax(0, 1.25fr);
+}
+.project-feature-media {
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--radius-m);
+  background: var(--bg-raised);
+  aspect-ratio: 16 / 10;
+  box-shadow: 0 22px 55px rgba(0,0,0,.18);
+}
+.project-feature-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  transition: transform 700ms var(--ease);
+}
+.project-feature:hover .project-feature-media img { transform: scale(1.025); }
+.project-feature-copy { display: flex; flex-direction: column; align-items: flex-start; }
+.project-feature-copy h4 {
+  margin: 0 0 16px;
+  color: var(--card-text);
+  font-size: clamp(2rem, 3.5vw, 3.7rem);
+  line-height: 1.04;
+  letter-spacing: -.045em;
+}
+.project-feature-copy p {
+  max-width: 48ch;
+  margin: 0 0 22px;
+  color: var(--card-muted);
+  font-size: clamp(.98rem, 1.1vw, 1.1rem);
+  line-height: 1.8;
+}
+.project-feature-meta {
+  margin-bottom: 28px;
+  color: var(--card-muted);
+  font: 500 .68rem/1.6 var(--font-mono);
+  letter-spacing: .045em;
+  text-transform: uppercase;
+}
+.project-feature-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 1px solid var(--yellow);
+  border-radius: 999px;
+  background: var(--yellow);
+  color: var(--ink);
+  font: 700 .72rem var(--font-mono);
+  letter-spacing: .07em;
+  text-decoration: none;
+  transition: transform var(--t-fast), background var(--t-fast), color var(--t-fast);
+}
+.project-feature-link:hover { transform: translateY(-3px); background: transparent; color: var(--card-text); }
+.contact-method-fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 12px;
+  margin: 4px 0 20px;
+  padding: 0;
+  border: 0;
+}
+.contact-method-fieldset legend {
+  width: 100%;
+  margin-bottom: 10px;
+  color: var(--card-muted);
+  font: 600 .68rem var(--font-mono);
+  letter-spacing: .08em;
+}
+@media (max-width: 760px) {
+  .section-back-trigger {
+    top: calc(var(--header-h) + 8px);
+    left: 16px;
+    min-height: 34px;
+    padding: 7px 11px;
+    font-size: .62rem;
+  }
+  .project-feature {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+    min-height: 0;
+    padding: clamp(16px, 4vw, 24px);
+  }
+  .project-feature:nth-child(even) .project-feature-media { order: 0; }
+  .project-feature-media { aspect-ratio: 16 / 10; }
+  .project-feature-copy h4 { font-size: clamp(1.8rem, 8vw, 2.7rem); }
+  .project-feature-copy p { font-size: .95rem; }
+  .project-feature-meta { margin-bottom: 20px; }
+}
+
+
+/* Paired previous / next section navigation */
+.section-navigation-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(12px, 3vw, 28px);
+  width: 100%;
+  margin-top: clamp(26px, 4vw, 52px);
+}
+.section-navigation-row .cs-next-trigger { flex: 0 1 auto; }
+.cs-next-trigger--back .btn-inner { flex-direction: row; }
+.cs-next-trigger--back .btn-arrow-icon { order: -1; }
+.cs-next-trigger--back:hover .btn-arrow-icon { transform: translateX(-3px); }
+.section-navigation-row .cs-next-trigger--back .tech-code-word { min-width: auto; }
+@media (max-width: 600px) {
+  .section-navigation-row { gap: 10px; }
+  .section-navigation-row .cs-next-trigger {
+    min-height: 46px;
+    padding: 0 clamp(10px, 3vw, 16px);
+  }
+  .section-navigation-row .btn-inner {
+    gap: 7px;
+    font-size: clamp(.55rem, 2.3vw, .68rem);
+    letter-spacing: .06em;
+  }
+  .section-navigation-row .tech-code-word { min-width: auto; }
+}
+
+/* Contact brand mark in the reserved space below the introduction */
+.contact-brand-logo-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: clamp(150px, 22vw, 245px);
+  padding: clamp(18px, 3vw, 34px) 0;
+}
+.contact-brand-logo {
+  display: block;
+  width: clamp(150px, 23vw, 245px);
+  max-width: 72%;
+  height: auto;
+  object-fit: contain;
+  object-position: center;
+  margin-inline: auto;
+}
+
+/* Matching Email / WhatsApp contact method cards */
+.contact-method-option {
+  position: relative;
+  display: block;
+  flex: 0 0 112px;
+  width: 112px;
+  min-height: 112px;
+  padding: 0;
+  border: 1px solid var(--card-line);
+  border-radius: 22px;
+  background: transparent;
+  color: var(--card-text);
+  overflow: hidden;
+  text-align: center;
+}
+.contact-method-option input {
+  position: absolute;
+  width: 1px !important;
+  height: 1px !important;
+  min-height: 1px !important;
+  opacity: 0;
+  pointer-events: none;
+}
+.contact-method-card {
+  display: flex;
+  width: 100%;
+  min-height: 112px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 10px;
+  border-radius: inherit;
+  transition: background-color var(--t-fast), border-color var(--t-fast), color var(--t-fast);
+}
+.contact-method-icon {
+  display: block;
+  width: 30px;
+  height: 30px;
+  flex: none;
+}
+.contact-method-label {
+  font-family: var(--font-mono);
+  font-size: .68rem;
+  letter-spacing: .08em;
+  line-height: 1.2;
+}
+.contact-method-option:has(input:checked) {
+  border-color: var(--yellow);
+  background: color-mix(in srgb, var(--yellow) 14%, transparent);
+  box-shadow: inset 0 0 0 1px var(--yellow);
+}
+.contact-method-option:has(input:checked) .contact-method-card { color: var(--card-text); }
+.contact-method-option:has(input:checked) .contact-method-icon { color: var(--yellow-deep); }
+.contact-method-option:focus-within {
+  outline: 2px solid var(--yellow);
+  outline-offset: 4px;
+}
+@media (max-width: 480px) {
+  .contact-method-option { flex-basis: 104px; width: 104px; min-height: 104px; }
+  .contact-method-card { min-height: 104px; }
+  .contact-brand-logo-wrap { min-height: 130px; }
 }

@@ -1,39 +1,33 @@
-# Code Sketcherz — Full-screen creative studio site
+# Code Sketcherz — Portfolio Website
 
-An original, Studio Damini-inspired concept site using HTML, CSS and vanilla JavaScript. It is not an exact copy of the reference.
+A responsive, single-page creative technology studio portfolio built with vanilla HTML, CSS and JavaScript.
 
-## Run
-Open `index.html` in a browser, or serve this folder with VS Code Live Server.
+## Run locally
 
-## Navigation
-- Fixed header section tabs jump directly between full-screen panels.
-- Bottom Previous / Next controls move one section at a time.
-- Left/right arrows and Page Up/Page Down also navigate (when not editing a form field).
-- The document is locked from normal scrolling; individual panels can internally scroll if needed.
+1. Open this folder in VS Code.
+2. Start the site with the Live Server extension, or run `python -m http.server 8000` in this folder.
+3. Visit `http://localhost:8000`.
 
-## Colors
-- Digital Yellow: `#FFC928`
-- Electric Blue: `#2563EB`
-- Deep Black: `#171717`
-- Pure White: `#FFFFFF`
+Opening `index.html` directly also works for basic browsing, but a local server is recommended for consistent asset loading and browser behavior.
 
-## Notes
-The content and studio identity are original placeholder content. Contact form opens WhatsApp (`wa.me`) with a prefilled message and does not submit to a server; set `WHATSAPP_NUMBER` in `js/main.js` (and the `wa.me` link in the Contact section) to the real business number. Replace the email and branding with your own before publishing.
+## Main files
 
+- `index.html` — page content, SEO metadata and structured business data.
+- `css/style.css` — design tokens, component styling, responsive layouts and light/dark themes.
+- `js/main.js` — section navigation, contact form, theme toggle, and interactive effects.
+- `Images/` — logo and portfolio previews.
+- `privacy.html`, `terms.html`, `404.html` — supporting pages.
 
-## Navigation behavior
-- The hero is not a header navigation item; the header remains visible on the hero.
-- Header links navigate to the six inner sections.
-- The bottom control is only Next Section (no page counter and no Previous button).
-- Browser Back returns to the hero after entering the section experience; use header links to move between sections.
+## Site behavior
 
+- The page uses a full-screen section deck. Header navigation and section buttons switch between Hero, Why Us, Services, Our Work, Testimonials and Contact.
+- On tablet and mobile, the section navigation moves to a horizontally scrollable bottom bar.
+- Light/dark mode is saved in browser storage and follows the operating-system preference when no saved choice exists.
+- The contact form validates the fields and opens the visitor's email app or WhatsApp with a prefilled enquiry. It does not submit to a server.
+- Native panel scrolling remains available when the optional Lenis library is not loaded.
 
-### Next button visibility
-The bottom Next Section button is hidden on the Hero section. It becomes visible when visitors open About Page or any later section. There is no next control on the hero itself; use the header to enter the site.
+## Before publishing
 
-
-## Design system (current)
-- `css/style.css` is a single token-driven stylesheet (light/dark via `html[data-theme]`); no `!important` overrides.
-- Header is fully transparent in both themes. Header links: Home, Studio (`#about`), Services, Our Work, Testimonials, About Us (`#aboutus`), Contact. Below 960px they collapse into a full-screen menu.
-- Type: DM Sans (primary), DM Mono (labels), DM Serif Display italic (editorial emphasis only).
-- Portfolio content lives in `SKETCHERZ_PROJECTS` in `js/main.js`; drop real images at `Images/our works/work-N.jpg`.
+- Confirm the phone number, email address, social profile URLs and portfolio links.
+- Replace placeholder or demonstration project details with approved client content.
+- Keep `sitemap.xml`, `robots.txt` and the canonical URL aligned with the production domain.

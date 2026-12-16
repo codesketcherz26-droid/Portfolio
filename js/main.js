@@ -6,15 +6,7 @@
   // 1. SECTION CONFIGURATION
   // ==========================================
 
-  const ids = [
-    'hero',
-    'about',
-    'services',
-    'work',
-    'testimonial',
-    'aboutus',
-    'contact'
-  ];
+  const ids = ['hero', 'about', 'services', 'work', 'testimonial', 'contact'];
 
   const panels = ids
     .map(id => document.getElementById(id))
@@ -68,17 +60,21 @@
       smoothWheel: true,
       touchMultiplier: 1.5
     });
+
+    if (!animationFrame) {
+      animationFrame = requestAnimationFrame(raf);
+    }
   }
 
   function raf(time) {
-    if (lenis) {
-      lenis.raf(time);
+    if (!lenis) {
+      animationFrame = null;
+      return;
     }
 
+    lenis.raf(time);
     animationFrame = requestAnimationFrame(raf);
   }
-
-  animationFrame = requestAnimationFrame(raf);
 
   // ==========================================
   // 3. HEADER AND NAVIGATION SYNCHRONIZATION
@@ -257,403 +253,8 @@
   }
 
   // ==========================================
-  // ABOUT US · SEAMLESS TEAM MARQUEE
-  // ==========================================
-
-  const SKETCHERZ_MEMBERS = [
-    {
-      name: "Gowrinath",
-      role: "Lead Developer & UI Architect",
-      photo: "Images/about us/member-1.jpg",
-      fallback: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=500&q=80",
-      website: "https://github.com/gowrinath36-tech",
-      linkedin: "#"
-    },
-    {
-      name: "Hari Krishna",
-      role: "Full Stack Engineer",
-      photo: "Images/about us/member-2.jpg",
-      fallback: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=500&q=80",
-      website: "#",
-      linkedin: "#"
-    },
-    {
-      name: "Titu",
-      role: "Creative Direction & UI/UX",
-      photo: "Images/about us/member-3.jpg",
-      fallback: "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=500&q=80",
-      website: "#",
-      linkedin: "#"
-    },
-    {
-      name: "Karthik R.",
-      role: "Motion Graphics & 3D",
-      photo: "Images/about us/member-4.jpg",
-      fallback: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=500&q=80",
-      website: "#",
-      linkedin: "#"
-    },
-    {
-      name: "Priya S.",
-      role: "Frontend Developer",
-      photo: "Images/about us/member-5.jpg",
-      fallback: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=500&q=80",
-      website: "#",
-      linkedin: "#"
-    },
-    {
-      name: "Dinesh K.",
-      role: "Performance & SEO Engineer",
-      photo: "Images/about us/member-6.jpg",
-      fallback: "https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&w=500&q=80",
-      website: "#",
-      linkedin: "#"
-    },
-    {
-      name: "Sneha M.",
-      role: "QA & Automation",
-      photo: "Images/about us/member-7.jpg",
-      fallback: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=500&q=80",
-      website: "#",
-      linkedin: "#"
-    },
-    {
-      name: "Manoj V.",
-      role: "DevOps & Cloud Systems",
-      photo: "Images/about us/member-8.jpg",
-      fallback: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=500&q=80",
-      website: "#",
-      linkedin: "#"
-    }
-  ];
-
-  function initAboutUsMotion() {
-    const root = document.getElementById("sketcherzGrid");
-    if (!root || root.dataset.rendered) return;
-    root.dataset.rendered = "true";
-
-    const globeSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`;
-    const linkedinSvg = `<svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M13.633 13.633h-2.37V9.92c0-.885-.017-2.025-1.234-2.025-1.235 0-1.424.965-1.424 1.96v3.778h-2.37V5.998H8.51v1.043h.031a2.5 2.5 0 0 1 2.246-1.233c2.403 0 2.846 1.58 2.846 3.637zM3.56 4.954a1.376 1.376 0 1 1 0-2.751 1.376 1.376 0 0 1 0 2.751m1.185 8.679H2.372V5.998h2.373zM14.815.001H1.18A1.17 1.17 0 0 0 0 1.154v13.691A1.17 1.17 0 0 0 1.18 16h13.635A1.17 1.17 0 0 0 16 14.845V1.153A1.17 1.17 0 0 0 14.815 0"/></svg>`;
-
-    // One <ul> per copy of the eight members. Copy B exists only for visual continuity:
-    // it is aria-hidden + inert, so it adds no accessible content and no tab stops.
-    const buildGroup = (isClone) => {
-      const ul = document.createElement("ul");
-      ul.className = "sk-group";
-      ul.setAttribute("role", "list");
-      if (isClone) {
-        ul.setAttribute("aria-hidden", "true");
-        ul.setAttribute("inert", "");
-      }
-      ul.innerHTML = SKETCHERZ_MEMBERS.map(m => `
-        <li class="sk-card">
-          <div class="sk-portrait">
-            <img src="${m.photo}" data-fallback="${m.fallback}" alt="${isClone ? "" : m.name}" width="600" height="800" decoding="async" draggable="false" />
-          </div>
-          <div class="sk-meta">
-            <h4>${m.name}</h4>
-            <p>${m.role}</p>
-            <div class="sk-socials">
-              <a href="${m.website}" target="_blank" rel="noopener noreferrer" aria-label="${m.name} website">${globeSvg}</a>
-              <a href="${m.linkedin}" target="_blank" rel="noopener noreferrer" aria-label="${m.name} LinkedIn">${linkedinSvg}</a>
-            </div>
-          </div>
-        </li>`).join("");
-      return ul;
-    };
-
-    const track = document.createElement("div");
-    track.className = "sk-track";
-    const groupA = buildGroup(false);
-    track.append(groupA, buildGroup(true));
-    root.appendChild(track);
-
-    // Image fallback (error events don't bubble, so listen in the capture phase once)
-    root.addEventListener("error", (e) => {
-      const img = e.target;
-      if (img.tagName === "IMG" && img.dataset.fallback && img.src !== img.dataset.fallback) {
-        img.src = img.dataset.fallback;
-        delete img.dataset.fallback;
-      }
-    }, true);
-
-    initSquadMarquee(root, track, groupA);
-  }
-
-  /*
-   * Seamless loop: the track holds two identical, equally-wide groups and a single
-   * linear animation moves it from 0 to -50% of its own width. At -50% the second group
-   * sits exactly where the first started, so the restart is pixel-identical (no jump,
-   * no gap, no easing at the seam). One Web Animation drives everything; hover/focus
-   * eases playbackRate to 0 and back instead of pausing abruptly.
-   */
-  function initSquadMarquee(root, track, groupA) {
-    const reduceMQ = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const mobileMQ = window.matchMedia("(max-width: 640px)");
-    let anim = null;
-    let visible = false;
-    let hovering = false;
-    let focused = false;
-    let rate = 0;
-    let raf = 0;
-    let lastT = 0;
-
-    const speed = () => (mobileMQ.matches ? 44 : 64);          // px per second
-    const TAP_PAUSE_MS = 5000;
-    let tapPaused = false;
-    let tapTimer = 0;
-    let watchingScroll = false;
-    let tapScrollBase = 0;
-    let touchStartY = 0;
-    const scrollPanel = root.closest(".panel");
-
-    const targetRate = () => (visible && !hovering && !focused && !tapPaused ? 1 : 0);
-
-    const tick = (t) => {
-      const dt = lastT ? Math.min(t - lastT, 64) : 16;
-      lastT = t;
-      const target = targetRate();
-      rate += (target - rate) * (1 - Math.exp(-dt / 140));
-      if (Math.abs(target - rate) < 0.004) rate = target;
-      if (anim) anim.playbackRate = rate;
-      if (rate !== target) raf = requestAnimationFrame(tick);
-      else { raf = 0; lastT = 0; }
-    };
-    const updateRate = () => { if (!raf && anim) raf = requestAnimationFrame(tick); };
-
-    const sync = () => {
-      const w = groupA.offsetWidth;
-      if (!anim || !w) return;
-      const duration = (w / speed()) * 1000;
-      const cur = anim.effect.getComputedTiming();
-      if (Math.abs(cur.duration - duration) < 1) return;
-      const progress = cur.progress || 0;                      // keep position when resizing
-      anim.effect.updateTiming({ duration });
-      anim.currentTime = progress * duration;
-    };
-
-    const start = () => {
-      if (anim || !track.animate) return;
-      root.classList.remove("is-static");
-      anim = track.animate(
-        [{ transform: "translate3d(0,0,0)" }, { transform: "translate3d(-50%,0,0)" }],
-        { duration: 60000, iterations: Infinity, easing: "linear" }
-      );
-      anim.playbackRate = rate = 0;
-      sync();
-      updateRate();
-    };
-    const stop = () => {
-      if (anim) { anim.cancel(); anim = null; }
-      cancelAnimationFrame(raf); raf = 0; lastT = 0; rate = 0;
-      endTapPause();
-      root.classList.add("is-static");
-    };
-    const applyMotionPref = () => (reduceMQ.matches ? stop() : start());
-
-    // Mobile tap-to-pause: a tap on a card holds the marquee for 5s. Any real user scroll
-    // (touch drag, wheel, or the panel's own scroll position changing) ends the hold at once.
-    // The marquee itself moves with transforms, so it never produces scroll events.
-    const isUserScrollTouch = (e) => {
-      const t = e.touches && e.touches[0];
-      return !!t && Math.abs(t.clientY - touchStartY) > 8;
-    };
-    const onWatchTouchStart = (e) => { if (e.touches && e.touches[0]) touchStartY = e.touches[0].clientY; };
-    const onWatchTouchMove = (e) => { if (isUserScrollTouch(e)) endTapPause(); };
-    const onWatchWheel = () => endTapPause();
-    const onWatchScroll = () => {
-      if (scrollPanel && Math.abs(scrollPanel.scrollTop - tapScrollBase) > 2) endTapPause();
-    };
-    const watchScroll = () => {
-      if (watchingScroll) return;
-      watchingScroll = true;
-      document.addEventListener("touchstart", onWatchTouchStart, { passive: true, capture: true });
-      document.addEventListener("touchmove", onWatchTouchMove, { passive: true, capture: true });
-      document.addEventListener("wheel", onWatchWheel, { passive: true, capture: true });
-      if (scrollPanel) scrollPanel.addEventListener("scroll", onWatchScroll, { passive: true });
-    };
-    const unwatchScroll = () => {
-      if (!watchingScroll) return;
-      watchingScroll = false;
-      document.removeEventListener("touchstart", onWatchTouchStart, { capture: true });
-      document.removeEventListener("touchmove", onWatchTouchMove, { capture: true });
-      document.removeEventListener("wheel", onWatchWheel, { capture: true });
-      if (scrollPanel) scrollPanel.removeEventListener("scroll", onWatchScroll);
-    };
-    function endTapPause() {
-      clearTimeout(tapTimer);
-      tapTimer = 0;
-      unwatchScroll();
-      if (!tapPaused) return;
-      tapPaused = false;
-      updateRate();                                          // eases back to full speed
-    }
-    const startTapPause = () => {
-      if (!anim || !mobileMQ.matches) return;
-      tapPaused = true;
-      tapScrollBase = scrollPanel ? scrollPanel.scrollTop : 0;
-      rate = 0;                                              // stop immediately, no easing
-      anim.playbackRate = 0;
-      clearTimeout(tapTimer);                                // re-tap restarts the 5s, never stacks timers
-      tapTimer = setTimeout(endTapPause, TAP_PAUSE_MS);
-      watchScroll();
-      updateRate();
-    };
-    const pointOnCard = (x, y) => Array.from(root.querySelectorAll(".sk-card")).some((card) => {
-      const r = card.getBoundingClientRect();
-      return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
-    });
-    // Geometry-based hit test: the duplicate group is inert, so taps on it never reach event targets.
-    root.addEventListener("click", (e) => {
-      if (!e.clientX && !e.clientY) return;                  // keyboard-triggered click: focus already pauses
-      if (pointOnCard(e.clientX, e.clientY)) startTapPause();
-    });
-    (mobileMQ.addEventListener ? mobileMQ.addEventListener.bind(mobileMQ, "change") : mobileMQ.addListener.bind(mobileMQ))(
-      () => { if (!mobileMQ.matches) endTapPause(); }
-    );
-
-    // Only the mouse pauses on hover; touch keeps flowing so taps on links never fight the motion
-    root.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { hovering = true; updateRate(); } });
-    root.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") { hovering = false; updateRate(); } });
-
-    // Keyboard: pause while focus is inside, and bring an off-screen card into view
-    root.addEventListener("focusin", (e) => {
-      focused = true;
-      updateRate();
-      const card = e.target.closest(".sk-card");
-      if (!card || !anim) return;
-      const r = card.getBoundingClientRect();
-      const v = root.getBoundingClientRect();
-      if (r.left >= v.left && r.right <= v.right) return;
-      const w = groupA.offsetWidth;
-      const T = card.offsetLeft - (v.width - card.offsetWidth) / 2;
-      const p = (((T % w) + w) % w) / w;
-      anim.currentTime = p * anim.effect.getComputedTiming().duration;
-    });
-    root.addEventListener("focusout", (e) => {
-      if (!root.contains(e.relatedTarget)) { focused = false; updateRate(); }
-    });
-
-    // Run only while on screen (also covers hidden panels / section transitions)
-    if ("IntersectionObserver" in window) {
-      new IntersectionObserver(([entry]) => {
-        visible = entry.isIntersecting;
-        if (!visible) endTapPause();
-        updateRate();
-      }, { threshold: 0 }).observe(root);
-    } else {
-      visible = true;
-    }
-    if ("ResizeObserver" in window) new ResizeObserver(sync).observe(groupA);
-    window.addEventListener("resize", sync, { passive: true });
-    (reduceMQ.addEventListener ? reduceMQ.addEventListener.bind(reduceMQ, "change") : reduceMQ.addListener.bind(reduceMQ))(applyMotionPref);
-
-    applyMotionPref();
-  }
-
       // ==========================================
-  // 4B. OUR WORK SHOWCASE, FILTERING & PREVIEW MODAL
-  // ==========================================
-  function initWorkShowcase() {
-    const pills = document.querySelectorAll('.work-filter-pills .filter-pill');
-    const cards = document.querySelectorAll('.projects-showcase-grid .project-showcase-card');
-    const modal = document.getElementById('projectPreviewModal');
-    if (!cards.length) return;
-
-    pills.forEach((pill) => {
-      pill.addEventListener('click', () => {
-        const filter = pill.dataset.filter || 'all';
-        pills.forEach((p) => {
-          const active = p === pill;
-          p.classList.toggle('is-active', active);
-          p.setAttribute('aria-selected', String(active));
-        });
-        cards.forEach((card) => {
-          const match = filter === 'all' || card.dataset.category === filter;
-          card.classList.toggle('is-hidden', !match);
-        });
-      });
-    });
-
-    const ppmImage = document.getElementById('ppmImage');
-    const ppmTag = document.getElementById('ppmTag');
-    const ppmTitle = document.getElementById('ppmTitle');
-    const ppmDesc = document.getElementById('ppmDesc');
-    const ppmDeliverables = document.getElementById('ppmDeliverables');
-    const ppmEnquireBtn = document.getElementById('ppmEnquireBtn');
-    let activeProjectType = 'Custom Websites';
-
-    const closeModal = () => {
-      if (!modal) return;
-      modal.classList.remove('is-open');
-      modal.setAttribute('aria-hidden', 'true');
-    };
-
-    const openCardAction = (card) => {
-      const liveUrl = (card.dataset.liveUrl || '').trim();
-      if (liveUrl) {
-        window.open(liveUrl, '_blank', 'noopener,noreferrer');
-        return;
-      }
-      if (!modal) return;
-      const img = card.querySelector('.project-thumb');
-      const tag = card.querySelector('.project-badge');
-      const title = card.querySelector('h4');
-      const desc = card.querySelector('p');
-
-      if (ppmImage && img) {
-        ppmImage.src = img.getAttribute('src') || '';
-        ppmImage.alt = img.getAttribute('alt') || '';
-      }
-      if (ppmTag && tag) ppmTag.textContent = tag.textContent;
-      if (ppmTitle && title) ppmTitle.textContent = title.textContent;
-      if (ppmDesc && desc) ppmDesc.textContent = desc.textContent;
-      if (ppmDeliverables) ppmDeliverables.textContent = card.dataset.deliverables || '';
-      activeProjectType = card.dataset.projectType || 'Custom Websites';
-
-      modal.classList.add('is-open');
-      modal.setAttribute('aria-hidden', 'false');
-    };
-
-    cards.forEach((card) => {
-      card.addEventListener('click', () => openCardAction(card));
-      const btn = card.querySelector('.project-link-btn');
-      if (btn) {
-        btn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          openCardAction(card);
-        });
-      }
-    });
-
-    if (modal) {
-      modal.querySelectorAll('[data-ppm-close]').forEach((el) => {
-        el.addEventListener('click', closeModal);
-      });
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && modal.classList.contains('is-open')) closeModal();
-      });
-    }
-
-    if (ppmEnquireBtn) {
-      ppmEnquireBtn.addEventListener('click', () => {
-        closeModal();
-        const contactSelect = document.getElementById('contactProject');
-        if (contactSelect) contactSelect.value = activeProjectType;
-        const contactNav = document.querySelector('[data-section="contact"]');
-        if (contactNav) contactNav.click();
-      });
-    }
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initWorkShowcase);
-  } else {
-    initWorkShowcase();
-  }
-
     function initWorkParallaxAndServiceBridge() {
-    initWorkShowcase();
     initServiceToContact();
   }
 
@@ -806,9 +407,6 @@
       });
 
       syncUI(targetIndex, { historyMode, hash });
-      if (targetId === 'aboutus') {
-        initAboutUsMotion();
-      }
       updateHeaderState();
       return;
     }
@@ -826,10 +424,6 @@
     currentIndex = targetIndex;
 
     syncUI(targetIndex, { historyMode, hash });
-
-    if (targetId === 'aboutus') {
-      initAboutUsMotion();
-    }
 
     // Instant transition fallback
     function instantSwitch() {
@@ -852,10 +446,6 @@
           initLenis(panel);
         }
       });
-
-      if (targetId === 'aboutus') {
-        initAboutUsMotion();
-      }
 
       isTransitioning = false;
       pendingCurrent = null;
@@ -1298,19 +888,15 @@
   });
 
   // ==========================================
-  // 9b. CONTACT FORM — starting-point chips, "Other" project type, validation,
-  //     and WhatsApp hand-off
-  // ==========================================
-
-  // Temporary business WhatsApp number (country code + number, digits only).
-  const WHATSAPP_NUMBER = '919789672327';
+  // 9b. CONTACT FORM — email / WhatsApp hand-off
+  const WHATSAPP_NUMBER = '918838566183';
 
   (function initContactForm() {
     if (!contactForm) return;
-
     const els = {
       name: document.getElementById('contactName'),
       email: document.getElementById('contactEmail'),
+      mobile: document.getElementById('contactMobile'),
       project: document.getElementById('contactProject'),
       other: document.getElementById('contactProjectOther'),
       otherWrap: document.getElementById('contactProjectOtherWrap'),
@@ -1321,146 +907,101 @@
       email: document.getElementById('contactEmailError'),
       project: document.getElementById('contactProjectError'),
       other: document.getElementById('contactProjectOtherError'),
-      message: document.getElementById('contactMessageError')
+      message: document.getElementById('contactMessageError'),
+      mobile: document.getElementById('contactMobileError')
     };
     const formNote = document.getElementById('formNote');
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     const touched = {};
-
-    // ---------- Project type: "Other" reveals a required text input ----------
-    function isOtherSelected() {
-      return els.project.value === 'Other';
+    const isOtherSelected = () => els.project.value === 'Other';
+    function clearError(key) {
+      if (!errorEls[key] || !els[key]) return;
+      els[key].classList.remove('is-invalid');
+      els[key].removeAttribute('aria-invalid');
+      errorEls[key].textContent = '';
+      errorEls[key].hidden = true;
     }
-
+    function showError(key, message) {
+      if (!errorEls[key] || !els[key]) return;
+      els[key].classList.add('is-invalid');
+      els[key].setAttribute('aria-invalid', 'true');
+      errorEls[key].textContent = message;
+      errorEls[key].hidden = false;
+    }
+    function validate(key) {
+      const value = (els[key]?.value || '').trim();
+      let message = '';
+      if (key === 'name' && !value) message = 'Please enter your name.';
+      if (key === 'email') message = !value ? 'Please enter your email address.' : (!emailPattern.test(value) ? 'Please enter a valid email address.' : '');
+      if (key === 'project' && !value) message = 'Please select a project type.';
+      if (key === 'other' && isOtherSelected() && !value) message = 'Please specify your project type.';
+      if (key === 'message' && !value) message = 'Please tell us a little about your idea.';
+      if (key === 'mobile' && value) {
+        const digits = value.replace(/\D/g, '');
+        if (digits.length < 7 || digits.length > 15) message = 'Enter a valid mobile number with country code, or leave it empty.';
+      }
+      message ? showError(key, message) : clearError(key);
+      return !message;
+    }
     function syncOtherField() {
       const other = isOtherSelected();
       els.otherWrap.hidden = !other;
       els.other.required = other;
-      if (!other) {
-        els.other.value = '';
-        touched.other = false;
-        clearError('other');
-      }
+      if (!other) { els.other.value = ''; clearError('other'); }
     }
-
     els.project.addEventListener('change', () => {
-      syncOtherField();
+      const other = isOtherSelected();
+      els.otherWrap.hidden = !other;
+      els.other.required = other;
+      if (!other) { els.other.value = ''; clearError('other'); }
       touched.project = true;
-      validateField('project');
+      validate('project');
     });
-
-    // ---------- Validation ----------
-    function messageFor(key) {
-      const value = (els[key].value || '').trim();
-      switch (key) {
-        case 'name':
-          return value ? '' : 'Please enter your name.';
-        case 'email':
-          if (!value) return 'Please enter your email address.';
-          return emailPattern.test(value) ? '' : 'Please enter a valid email address, like name@example.com.';
-        case 'project':
-          return value ? '' : 'Please select a project type.';
-        case 'other':
-          return isOtherSelected() && !value ? 'Please specify your project type.' : '';
-        case 'message':
-          return value ? '' : 'Please tell us a little about your idea.';
-        default:
-          return '';
-      }
-    }
-
-    function showError(key, text) {
-      const el = errorEls[key];
-      els[key].classList.add('is-invalid');
-      els[key].setAttribute('aria-invalid', 'true');
-      el.textContent = text;
-      el.hidden = false;
-    }
-
-    function clearError(key) {
-      const el = errorEls[key];
-      els[key].classList.remove('is-invalid');
-      els[key].removeAttribute('aria-invalid');
-      el.textContent = '';
-      el.hidden = true;
-    }
-
-    function validateField(key) {
-      const text = messageFor(key);
-      if (text) showError(key, text); else clearError(key);
-      return !text;
-    }
-
-    ['name', 'email', 'other', 'message'].forEach(key => {
-      // Errors appear only after the visitor has left the field (or submitted)...
-      els[key].addEventListener('blur', () => {
-        touched[key] = true;
-        validateField(key);
-      });
-      // ...and then update live while they fix it.
-      els[key].addEventListener('input', () => {
-        if (touched[key]) validateField(key);
-      });
+    ['name','email','other','message','mobile'].forEach(key => {
+      els[key].addEventListener('blur', () => { touched[key] = true; validate(key); });
+      els[key].addEventListener('input', () => { if (touched[key]) validate(key); });
     });
-
-    // ---------- WhatsApp message ----------
-    function buildWhatsAppMessage() {
+    function formDetails() {
       const lines = [
         'Hello Code Sketcherz, I would like to discuss a project.',
         '',
         '*Name:* ' + els.name.value.trim(),
         '*Email:* ' + els.email.value.trim(),
+        '*Mobile:* ' + (els.mobile.value.trim() || 'Not provided'),
         '*Project Type:* ' + els.project.value
       ];
-      if (isOtherSelected()) {
-        lines.push('*Custom Project Type:* ' + els.other.value.trim());
-      }
-      const activePromptChip = contactForm.querySelector('.prompt-chip.is-selected');
-      if (activePromptChip) {
-        lines.push('*Starting Point:* ' + activePromptChip.textContent.trim());
-      }
+      if (isOtherSelected()) lines.push('*Custom Project Type:* ' + els.other.value.trim());
+      const chip = contactForm.querySelector('.prompt-chip.is-selected');
+      if (chip) lines.push('*Starting Point:* ' + chip.textContent.trim());
       lines.push('', '*Project Details:*', els.message.value.trim());
       return lines.join('\n');
     }
-
-    function whatsappUrl() {
-      return 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(buildWhatsAppMessage());
-    }
-
-    function setNote(text, url) {
-      if (!formNote) return;
-      formNote.textContent = text;
-      if (url) {
-        const link = document.createElement('a');
-        link.href = url;
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-        link.textContent = 'Tap here if WhatsApp did not open.';
-        formNote.append(' ', link);
-      }
-    }
-
     contactForm.addEventListener('submit', event => {
       event.preventDefault();
-
-      const keys = ['name', 'email', 'project', 'other', 'message'];
+      const keys = ['name','email','project','other','message','mobile'];
       keys.forEach(key => { touched[key] = true; });
-      const invalid = keys.filter(key => !validateField(key));
-
-      if (invalid.length) {
-        setNote('Please fix the highlighted fields and try again.');
-        try { els[invalid[0]].focus(); } catch (e) { /* no-op */ }
+      const invalid = keys.filter(key => !validate(key));
+      const method = contactForm.querySelector('input[name="contactMethod"]:checked')?.value;
+      if (!method) {
+        if (formNote) formNote.textContent = 'Please choose Email or WhatsApp.';
         return;
       }
-
-      const url = whatsappUrl();
-      // Opened synchronously inside the click/submit gesture so popup blockers allow it.
-      const win = window.open(url, '_blank');
-      if (win) {
-        try { win.opener = null; } catch (e) { /* cross-origin guard */ }
-        setNote('WhatsApp is opening with your message ready. Press Send there to deliver it.', url);
+      if (invalid.length) {
+        if (formNote) formNote.textContent = 'Please fix the highlighted fields and try again.';
+        els[invalid[0]].focus();
+        return;
+      }
+      const details = formDetails();
+      if (method === 'email') {
+        const subject = 'New Project Enquiry — Code Sketcherz';
+        const mailto = 'mailto:codesketcherz26@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(details);
+        window.location.href = mailto;
+        if (formNote) formNote.textContent = 'Your email app is opening with the enquiry prefilled. Please review and send it there.';
       } else {
-        setNote('Your browser blocked the new tab.', url);
+        const url = 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(details);
+        const win = window.open(url, '_blank');
+        if (win) { try { win.opener = null; } catch (_) {} }
+        if (formNote) formNote.textContent = 'WhatsApp is opening with your message ready. Press Send there to deliver it.';
       }
     });
 
@@ -1490,6 +1031,10 @@
     const modeIcon = toggleBtn.querySelector('.mode-icon');
 
     function updateButtonUI(theme) {
+      const themeColor = document.querySelector('meta[name="theme-color"]');
+      if (themeColor) {
+        themeColor.setAttribute('content', theme === 'light' ? '#f7f6f2' : '#171717');
+      }
       if (modeIcon) {
         modeIcon.textContent = theme === 'dark' ? '\uD83C\uDF19' : '\u2600';
       }
@@ -1514,13 +1059,26 @@
     });
 
     if (window.matchMedia) {
-      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
-        if (!localStorage.getItem('theme')) {
+      const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+      const applySystemTheme = (e) => {
+        let hasSavedTheme = false;
+        try {
+          const saved = localStorage.getItem('theme') || localStorage.getItem('cs-theme');
+          hasSavedTheme = saved === 'dark' || saved === 'light';
+        } catch (err) {
+          // Storage can be unavailable in private or restricted browsing modes.
+        }
+        if (!hasSavedTheme) {
           const sysTheme = e.matches ? 'dark' : 'light';
           document.documentElement.setAttribute('data-theme', sysTheme);
           updateButtonUI(sysTheme);
         }
-      });
+      };
+      if (typeof systemTheme.addEventListener === 'function') {
+        systemTheme.addEventListener('change', applySystemTheme);
+      } else if (typeof systemTheme.addListener === 'function') {
+        systemTheme.addListener(applySystemTheme);
+      }
     }
   }
 
@@ -1553,7 +1111,7 @@
   }
 
   initFooter();
-  initAboutUsMotion();
+
   initWorkParallaxAndServiceBridge();
 
   // ==========================================
