@@ -526,7 +526,7 @@
   // 6. NAVIGATION LINKS
   // ==========================================
 
-  document.querySelectorAll('[data-section]:not(.marketplace-work-btn)').forEach(element => {
+  document.querySelectorAll('[data-section]:not(.marketplace-work-btn):not(.market-card)').forEach(element => {
     element.addEventListener('click', event => {
       event.preventDefault();
 
@@ -1111,6 +1111,809 @@
   }
 
   initFooter();
+
+  // ==========================================
+  // 10.7. HERO WEBGL PEELABLE STICKERS
+  // ==========================================
+
+  function initHeroStickers() {
+    const cards = Array.from(document.querySelectorAll('.marketplace-collage .market-card'));
+    if (!cards.length) return;
+
+    const reduceMotionQuery = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (reduceMotionQuery && reduceMotionQuery.matches) {
+      cards.forEach(card => {
+        card.addEventListener('click', event => {
+          event.preventDefault();
+          hasNavigatedFromHero = true;
+          goToSection('services', { historyMode: 'push' });
+        });
+      });
+      return;
+    }
+
+    const RENDER_SCALE = 2;
+    const PAD_BASE = 36;
+    const REST_SCALE = 0.88;
+    const LIFT_SCALE = 1.14;
+    const DRAG_TILT_SENSITIVITY = 2.2;
+    const maxTilt = 26;
+    const DRAG_TILT_SMOOTHING = 0.08;
+    const ANIM_SPEED = 1.65;
+    const ELEVATION_INTERNAL_MAX = 0.3;
+    const SHEEN_TILT_SHIFT = 0.05;
+    const SHEEN_TILT_DEADZONE = 0.035;
+
+    const VERT_SRC = [
+      'attribute vec2 aPos;',
+      'uniform float uPeel;',
+      'uniform float uLift;',
+      'uniform float uPeelAngle;',
+      'uniform float uPasting;',
+      'uniform vec2 uScale;',
+      'uniform float uElevation;',
+      'uniform vec2 uGrabUV;',
+      'uniform float uHeld;',
+      'uniform vec2 uAirDrag;',
+      'uniform float uTime;',
+      'varying vec2 vUv;',
+      'varying float vHi;',
+      'varying float vSh;',
+      'void main() {',
+      '  vec2 aUV = aPos;',
+      '  vUv = aUV;',
+      '  vec2 center = aPos - 0.5;',
+      '  vec2 dir = vec2(cos(uPeelAngle), -sin(uPeelAngle));',
+      '  float proj = dot(center, -dir) + 0.5;',
+      '  float peelLine = -0.3 + uPeel * 2.0;',
+      '  float rampWidth = 0.6;',
+      '  float curveAmount = uPasting > 0.5 ? 0.09 : 0.12;',
+      '  float t = clamp((peelLine - proj) / rampWidth, 0.0, 1.0);',
+      '  float smoothT = t * t * (3.0 - 2.0 * t);',
+      '  float crease = sin(smoothT * 3.14159265);',
+      '  vec2 p = center * 2.0;',
+      '  p -= dir * (crease * curveAmount * 0.85);',
+      '  p.y += crease * curveAmount * 0.7 + (smoothT * 0.04 + uElevation * 0.12) * uLift;',
+      '  if (uHeld > 0.0) {',
+      '    float distFromGrab = clamp(length(aUV - uGrabUV) / 1.414, 0.0, 1.0);',
+      '    float loose = pow(distFromGrab, 1.25) * uHeld;',
+      '    p.y -= loose * 0.18;',
+      '    p.x += (uGrabUV.x - aUV.x) * loose * 0.06;',
+      '    p.x -= uAirDrag.x * loose * 0.22;',
+      '    p.y += uAirDrag.y * loose * 0.22;',
+      '    float wave = sin(uTime * 7.5 + aUV.x * 4.0 + aUV.y * 4.0) * loose * (0.01 + clamp(length(uAirDrag), 0.0, 1.0) * 0.05);',
+      '    p.x += wave;',
+      '    p.y += wave * 0.5;',
+      '  }',
+      '  p *= (1.0 + 0.15 * uElevation);',
+      '  vHi = crease * (uPasting > 0.5 ? 0.45 : 0.85);',
+      '  vSh = pow(crease, 1.5) * (uPasting > 0.5 ? 0.18 : 0.35);',
+      '  gl_Position = vec4(p * uScale, 0.0, 1.0);',
+      '}'
+    ].join('\n');
+
+    const FRAG_SRC = [
+      'precision mediump float;',
+      'uniform sampler2D uTex;',
+      'uniform vec2 uTilt;',
+      'uniform float uSheenStrength;',
+      'uniform float uSheenTiltShift;',
+      'uniform float uSheenTiltDeadzone;',
+      'uniform float uMaxTiltDeg;',
+      'uniform vec3 uSheenColor;',
+      'varying vec2 vUv;',
+      'varying float vHi;',
+      'varying float vSh;',
+      'void main() {',
+      '  vec4 tex = texture2D(uTex, vUv);',
+      '  if (tex.a < 0.004) discard;',
+      '  vec2 normTilt = uTilt / max(uMaxTiltDeg, 1.0);',
+      '  float tiltMag = length(normTilt);',
+      '  float sheenGate = smoothstep(uSheenTiltDeadzone, uSheenTiltDeadzone + 0.12, tiltMag);',
+      '  vec2 sheenDir = normalize(vec2(0.75, 0.66));',
+      '  float shift = dot(uTilt, sheenDir) * uSheenTiltShift;',
+      '  float bandPos = dot(vUv - 0.5, sheenDir) - shift * 0.5;',
+      '  float sheenBand = exp(-bandPos * bandPos * 18.0);',
+      '  float sheen = sheenBand * uSheenStrength * sheenGate;',
+      '  float hiW = clamp(vHi, 0.0, 1.0) * 0.32;',
+      '  vec3 color = tex.rgb;',
+      '  color *= (1.0 - clamp(vSh, 0.0, 0.65));',
+      '  color += uSheenColor * (sheen * 0.5 + hiW);',
+      '  gl_FragColor = vec4(clamp(color, 0.0, 1.0), tex.a);',
+      '}'
+    ].join('\n');
+
+    const SEGMENTS = 32;
+    const vertPositions = new Float32Array((SEGMENTS + 1) * (SEGMENTS + 1) * 2);
+    let vPtr = 0;
+    for (let r = 0; r <= SEGMENTS; r++) {
+      for (let c = 0; c <= SEGMENTS; c++) {
+        vertPositions[vPtr++] = c / SEGMENTS;
+        vertPositions[vPtr++] = r / SEGMENTS;
+      }
+    }
+    const meshIndices = new Uint16Array(SEGMENTS * SEGMENTS * 6);
+    let iPtr = 0;
+    for (let r = 0; r < SEGMENTS; r++) {
+      for (let c = 0; c < SEGMENTS; c++) {
+        const i0 = r * (SEGMENTS + 1) + c;
+        const i1 = i0 + 1;
+        const i2 = i0 + (SEGMENTS + 1);
+        const i3 = i2 + 1;
+        meshIndices[iPtr++] = i0;
+        meshIndices[iPtr++] = i1;
+        meshIndices[iPtr++] = i2;
+        meshIndices[iPtr++] = i1;
+        meshIndices[iPtr++] = i3;
+        meshIndices[iPtr++] = i2;
+      }
+    }
+
+    function compileShader(gl, type, source) {
+      const shader = gl.createShader(type);
+      gl.shaderSource(shader, source);
+      gl.compileShader(shader);
+      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+        const msg = gl.getShaderInfoLog(shader) || 'Shader compile failed';
+        gl.deleteShader(shader);
+        throw new Error(msg);
+      }
+      return shader;
+    }
+
+    function createProgram(gl) {
+      const vs = compileShader(gl, gl.VERTEX_SHADER, VERT_SRC);
+      const fs = compileShader(gl, gl.FRAGMENT_SHADER, FRAG_SRC);
+      const prog = gl.createProgram();
+      gl.attachShader(prog, vs);
+      gl.attachShader(prog, fs);
+      gl.linkProgram(prog);
+      gl.deleteShader(vs);
+      gl.deleteShader(fs);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+        const msg = gl.getProgramInfoLog(prog) || 'Program link failed';
+        gl.deleteProgram(prog);
+        throw new Error(msg);
+      }
+      return prog;
+    }
+
+    function clamp(val, min, max) {
+      return Math.max(min, Math.min(max, val));
+    }
+
+    function smoothstep01(t) {
+      const x = clamp(t, 0, 1);
+      return x * x * (3 - 2 * x);
+    }
+
+    let topZ = 1000;
+    const stickerStates = [];
+
+    function resizeSticker(state) {
+      if (!state.gl) return false;
+      const artW = state.art.clientWidth;
+      const artH = state.art.clientHeight;
+      if (!artW || !artH) return false;
+
+      const maxDim = Math.max(artW, artH);
+      const pad = Math.round(PAD_BASE + maxDim * 0.45);
+      const canvasCssW = artW + pad * 2;
+      const canvasCssH = artH + pad * 2;
+      state.canvas.style.left = -pad + 'px';
+      state.canvas.style.top = -pad + 'px';
+      state.canvas.style.width = canvasCssW + 'px';
+      state.canvas.style.height = canvasCssH + 'px';
+
+      const pxW = Math.round(canvasCssW * RENDER_SCALE);
+      const pxH = Math.round(canvasCssH * RENDER_SCALE);
+      if (state.canvas.width !== pxW || state.canvas.height !== pxH) {
+        state.canvas.width = pxW;
+        state.canvas.height = pxH;
+      }
+      state.gl.viewport(0, 0, pxW, pxH);
+
+      const nw = state.img.naturalWidth || artW;
+      const nh = state.img.naturalHeight || artH;
+      const imgAspect = nw / nh;
+      const artAspect = artW / artH;
+      let fitW;
+      let fitH;
+      if (artAspect > imgAspect) {
+        fitH = artH;
+        fitW = artH * imgAspect;
+      } else {
+        fitW = artW;
+        fitH = artW / imgAspect;
+      }
+      const visW = fitW * 1.15;
+      const visH = fitH * 1.15;
+      state.baseScale[0] = visW / canvasCssW;
+      state.baseScale[1] = visH / canvasCssH;
+      return true;
+    }
+
+    function drawSticker(state) {
+      const gl = state.gl;
+      if (!gl || !state.texReady) return;
+      if (!state.baseScale[0] || !state.baseScale[1]) {
+        if (!resizeSticker(state)) return;
+      }
+
+      if (state.art.dataset.glReady !== 'true') {
+        state.art.dataset.glReady = 'true';
+      }
+
+      const s = smoothstep01(state.lift);
+      const shadowT = smoothstep01(Math.max(state.lift, state.peel));
+      const elevation = s * ELEVATION_INTERNAL_MAX;
+
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.useProgram(state.program);
+
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, state.texture);
+      gl.uniform1i(state.u.uTex, 0);
+      gl.uniform1f(state.u.uPeel, state.peel);
+      gl.uniform1f(state.u.uLift, state.lift);
+      gl.uniform1f(state.u.uPeelAngle, state.peelAngle);
+      gl.uniform1f(state.u.uPasting, state.pasting);
+      gl.uniform2f(
+        state.u.uScale,
+        state.baseScale[0] * state.displayScale,
+        state.baseScale[1] * state.displayScale
+      );
+      gl.uniform1f(state.u.uElevation, elevation);
+      gl.uniform2f(state.u.uGrabUV, state.grabUV[0], state.grabUV[1]);
+      gl.uniform1f(state.u.uHeld, state.uHeld);
+      gl.uniform2f(state.u.uAirDrag, state.airX, state.airY);
+      gl.uniform1f(state.u.uTime, state.elapsedTime);
+      gl.uniform2f(state.u.uTilt, state.dragTiltY, state.dragTiltX);
+      gl.uniform1f(state.u.uSheenStrength, 0.30);
+      gl.uniform1f(state.u.uSheenTiltShift, SHEEN_TILT_SHIFT);
+      gl.uniform1f(state.u.uSheenTiltDeadzone, SHEEN_TILT_DEADZONE);
+      gl.uniform1f(state.u.uMaxTiltDeg, maxTilt);
+      gl.uniform3f(state.u.uSheenColor, 1.0, 1.0, 1.0);
+
+      gl.drawElements(gl.TRIANGLES, meshIndices.length, gl.UNSIGNED_SHORT, 0);
+
+      const shY = 2 + 20 * shadowT;
+      const shBlur = 5 + 25 * shadowT;
+      const shAlpha = 0.22 + 0.14 * shadowT;
+      state.canvas.style.filter =
+        'drop-shadow(0px ' +
+        shY.toFixed(2) +
+        'px ' +
+        shBlur.toFixed(2) +
+        'px rgba(0, 0, 0, ' +
+        shAlpha.toFixed(3) +
+        '))';
+    }
+
+    function stepSticker(state, now) {
+      const dt = Math.min(Math.max((now - state.lastFrameTime) / 1000, 0.001), 0.05);
+      state.lastFrameTime = now;
+      state.elapsedTime += dt;
+
+      const targetHeld = state.held ? 1.0 : 0.0;
+      const heldLerp = state.held ? 0.18 : 0.11;
+      state.uHeld += (targetHeld - state.uHeld) * heldLerp;
+
+      const targetScale = state.held ? LIFT_SCALE : REST_SCALE;
+      state.displayScale += (targetScale - state.displayScale) * 0.22;
+
+      // Damped spring-pendulum air drag so loose corners lag behind and gently swing on stop
+      state.airVelX = (state.airVelX + (state.velX - state.airX) * 0.22) * 0.72;
+      state.airVelY = (state.airVelY + (state.velY - state.airY) * 0.22) * 0.72;
+      state.airX += state.airVelX;
+      state.airY += state.airVelY;
+
+      const targetSwing = state.held ? clamp(-state.rawVx * 0.65, -22, 22) : 0;
+      state.swingVel = (state.swingVel + (targetSwing - state.swingAngle) * 0.18) * 0.74;
+      state.swingAngle += state.swingVel;
+
+      if (state.held) {
+        if (state.peeling) {
+          state.peel = Math.min(1, state.peel + dt * ANIM_SPEED);
+          state.lift = Math.min(1, state.lift + dt * ANIM_SPEED);
+          if (state.peel >= 1) {
+            state.peeling = false;
+          }
+        }
+        state.dragTiltX += (state.targetTiltX - state.dragTiltX) * DRAG_TILT_SMOOTHING;
+        state.dragTiltY += (state.targetTiltY - state.dragTiltY) * DRAG_TILT_SMOOTHING;
+        state.targetTiltX *= 0.90;
+        state.targetTiltY *= 0.90;
+        state.velX *= 0.86;
+        state.velY *= 0.86;
+        state.rawVx *= 0.86;
+      } else if (state.sticking) {
+        state.peel = Math.max(0, state.peel - dt * ANIM_SPEED);
+        state.lift = Math.max(0, state.lift - dt * ANIM_SPEED);
+        state.dragTiltX *= 0.88;
+        state.dragTiltY *= 0.88;
+        if (state.peel <= 0.01 && state.lift <= 0.01) {
+          state.peel = 0;
+          state.lift = 0;
+          state.sticking = false;
+          state.pasting = 0;
+          state.card.classList.remove('is-settling');
+        }
+      } else {
+        state.dragTiltX *= 0.88;
+        state.dragTiltY *= 0.88;
+      }
+
+      state.inner.style.transform =
+        'rotateZ(' +
+        state.swingAngle.toFixed(2) +
+        'deg) rotateX(' +
+        state.dragTiltX.toFixed(2) +
+        'deg) rotateY(' +
+        state.dragTiltY.toFixed(2) +
+        'deg)';
+
+      drawSticker(state);
+
+      const settled =
+        !state.held &&
+        !state.sticking &&
+        state.peel <= 0.001 &&
+        state.lift <= 0.001 &&
+        state.uHeld <= 0.005 &&
+        Math.abs(state.displayScale - REST_SCALE) < 0.002 &&
+        Math.abs(state.airX) < 0.005 &&
+        Math.abs(state.airY) < 0.005 &&
+        Math.abs(state.airVelX) < 0.004 &&
+        Math.abs(state.airVelY) < 0.004 &&
+        Math.abs(state.swingAngle) < 0.05 &&
+        Math.abs(state.swingVel) < 0.04 &&
+        Math.abs(state.dragTiltX) < 0.05 &&
+        Math.abs(state.dragTiltY) < 0.05;
+
+      if (settled) {
+        state.peel = 0;
+        state.lift = 0;
+        state.uHeld = 0;
+        state.displayScale = REST_SCALE;
+        state.velX = 0;
+        state.velY = 0;
+        state.rawVx = 0;
+        state.airX = 0;
+        state.airY = 0;
+        state.airVelX = 0;
+        state.airVelY = 0;
+        state.swingAngle = 0;
+        state.swingVel = 0;
+        state.dragTiltX = 0;
+        state.dragTiltY = 0;
+        state.sticking = false;
+        state.peeling = false;
+        state.pasting = 0;
+        state.card.classList.remove('is-settling');
+        state.inner.style.transform = '';
+        drawSticker(state);
+        state.rafId = null;
+        return;
+      }
+
+      state.rafId = requestAnimationFrame(nextNow => stepSticker(state, nextNow));
+    }
+
+    function ensureLoop(state) {
+      if (!state.rafId) {
+        state.lastFrameTime = performance.now();
+        state.rafId = requestAnimationFrame(now => stepSticker(state, now));
+      }
+    }
+
+    function resetTapImmediate(state) {
+      if (state.rafId) {
+        cancelAnimationFrame(state.rafId);
+        state.rafId = null;
+      }
+      state.peel = 0;
+      state.lift = 0;
+      state.uHeld = 0;
+      state.displayScale = REST_SCALE;
+      state.velX = 0;
+      state.velY = 0;
+      state.rawVx = 0;
+      state.airX = 0;
+      state.airY = 0;
+      state.airVelX = 0;
+      state.airVelY = 0;
+      state.swingAngle = 0;
+      state.swingVel = 0;
+      state.dragTiltX = 0;
+      state.dragTiltY = 0;
+      state.targetTiltX = 0;
+      state.targetTiltY = 0;
+      state.held = false;
+      state.peeling = false;
+      state.sticking = false;
+      state.pasting = 0;
+      state.card.classList.remove('is-dragging', 'is-settling');
+      state.inner.style.transform = '';
+      drawSticker(state);
+    }
+
+    function attachFallbackClick(card) {
+      card.addEventListener('click', event => {
+        event.preventDefault();
+        hasNavigatedFromHero = true;
+        goToSection('services', { historyMode: 'push' });
+      });
+    }
+
+    cards.forEach(card => {
+      const art = card.querySelector('.market-art');
+      const img = art && art.querySelector('img');
+      if (!art || !img) {
+        attachFallbackClick(card);
+        return;
+      }
+
+      let inner = card.querySelector('.sticker-inner');
+      if (!inner) {
+        inner = document.createElement('span');
+        inner.className = 'sticker-inner';
+        while (card.firstChild) {
+          inner.appendChild(card.firstChild);
+        }
+        card.appendChild(inner);
+      }
+
+      const canvas = document.createElement('canvas');
+      canvas.className = 'sticker-gl-canvas';
+      canvas.setAttribute('aria-hidden', 'true');
+      art.appendChild(canvas);
+
+      let gl = null;
+      try {
+        const opts = { alpha: true, antialias: true, premultipliedAlpha: false };
+        gl = canvas.getContext('webgl', opts) || canvas.getContext('experimental-webgl', opts);
+      } catch (e) {
+        gl = null;
+      }
+
+      if (!gl) {
+        canvas.remove();
+        attachFallbackClick(card);
+        return;
+      }
+
+      let program;
+      try {
+        program = createProgram(gl);
+      } catch (err) {
+        console.warn('Sticker shader error:', err);
+        canvas.remove();
+        attachFallbackClick(card);
+        return;
+      }
+
+      gl.useProgram(program);
+
+      const posBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, vertPositions, gl.STATIC_DRAW);
+
+      const aPosLoc = gl.getAttribLocation(program, 'aPos');
+      gl.enableVertexAttribArray(aPosLoc);
+      gl.vertexAttribPointer(aPosLoc, 2, gl.FLOAT, false, 0, 0);
+
+      const idxBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxBuf);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, meshIndices, gl.STATIC_DRAW);
+
+      const texture = gl.createTexture();
+
+      const state = {
+        card: card,
+        inner: inner,
+        art: art,
+        img: img,
+        canvas: canvas,
+        gl: gl,
+        program: program,
+        texture: texture,
+        texReady: false,
+        scale: [0, 0],
+        baseScale: [0, 0],
+        displayScale: REST_SCALE,
+        u: {
+          uTex: gl.getUniformLocation(program, 'uTex'),
+          uPeel: gl.getUniformLocation(program, 'uPeel'),
+          uLift: gl.getUniformLocation(program, 'uLift'),
+          uPeelAngle: gl.getUniformLocation(program, 'uPeelAngle'),
+          uPasting: gl.getUniformLocation(program, 'uPasting'),
+          uScale: gl.getUniformLocation(program, 'uScale'),
+          uElevation: gl.getUniformLocation(program, 'uElevation'),
+          uGrabUV: gl.getUniformLocation(program, 'uGrabUV'),
+          uHeld: gl.getUniformLocation(program, 'uHeld'),
+          uAirDrag: gl.getUniformLocation(program, 'uAirDrag'),
+          uTime: gl.getUniformLocation(program, 'uTime'),
+          uTilt: gl.getUniformLocation(program, 'uTilt'),
+          uSheenStrength: gl.getUniformLocation(program, 'uSheenStrength'),
+          uSheenTiltShift: gl.getUniformLocation(program, 'uSheenTiltShift'),
+          uSheenTiltDeadzone: gl.getUniformLocation(program, 'uSheenTiltDeadzone'),
+          uMaxTiltDeg: gl.getUniformLocation(program, 'uMaxTiltDeg'),
+          uSheenColor: gl.getUniformLocation(program, 'uSheenColor')
+        },
+        peel: 0,
+        lift: 0,
+        peelAngle: Math.PI * 0.25,
+        pasting: 0,
+        held: false,
+        peeling: false,
+        sticking: false,
+        grabUV: [0.5, 0.5],
+        uHeld: 0,
+        velX: 0,
+        velY: 0,
+        rawVx: 0,
+        airX: 0,
+        airY: 0,
+        airVelX: 0,
+        airVelY: 0,
+        swingAngle: 0,
+        swingVel: 0,
+        lastVelX: 0,
+        lastVelY: 0,
+        elapsedTime: 0,
+        dragTiltX: 0,
+        dragTiltY: 0,
+        targetTiltX: 0,
+        targetTiltY: 0,
+        dragOrigX: 0,
+        dragOrigY: 0,
+        dragStartX: 0,
+        dragStartY: 0,
+        lastMoveX: 0,
+        lastMoveY: 0,
+        lastMoveTime: 0,
+        lastFrameTime: 0,
+        grabDx: 1,
+        grabDy: 1,
+        dragDist: 0,
+        pointerId: null,
+        suppressClick: false,
+        rafId: null
+      };
+
+      function uploadTexture() {
+        if (!img.complete || !img.naturalWidth) return;
+        try {
+          gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+          gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+          gl.bindTexture(gl.TEXTURE_2D, texture);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+          state.texReady = true;
+          resizeSticker(state);
+          drawSticker(state);
+        } catch (err) {
+          console.warn('Sticker texture error:', err);
+        }
+      }
+
+      if (img.complete && img.naturalWidth > 0) {
+        uploadTexture();
+      } else {
+        img.addEventListener('load', uploadTexture, { once: true });
+      }
+
+      card.addEventListener('pointerdown', event => {
+        if (event.pointerType === 'mouse' && event.button !== 0) return;
+        event.preventDefault();
+
+        state.pointerId = event.pointerId;
+        try {
+          card.setPointerCapture(event.pointerId);
+        } catch (e) {}
+
+        // Lock current position into pixel left/top and disable floating animation permanently
+        let floatY = 0;
+        if (!card.classList.contains('is-placed')) {
+          const cs = getComputedStyle(card);
+          const parts = (cs.translate || '').trim().split(/\s+/);
+          if (parts.length >= 2) {
+            floatY = parseFloat(parts[1]) || 0;
+          }
+        }
+        const origX = card.offsetLeft;
+        const origY = card.offsetTop + floatY;
+        card.style.right = 'auto';
+        card.style.bottom = 'auto';
+        card.style.left = origX + 'px';
+        card.style.top = origY + 'px';
+        card.classList.add('is-placed');
+
+        state.dragOrigX = origX;
+        state.dragOrigY = origY;
+
+        const rect = inner.getBoundingClientRect();
+        const ox = event.clientX - rect.left;
+        const oy = event.clientY - rect.top;
+        inner.style.transformOrigin = ox + 'px ' + oy + 'px';
+
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const dx = event.clientX - cx;
+        const dy = event.clientY - cy;
+        state.grabDx = Math.abs(dx) + Math.abs(dy) > 0.5 ? dx : 1;
+        state.grabDy = Math.abs(dx) + Math.abs(dy) > 0.5 ? dy : 1;
+        state.peelAngle = Math.atan2(state.grabDy, state.grabDx);
+
+        const artRect = art.getBoundingClientRect();
+        state.grabUV[0] = clamp((event.clientX - artRect.left) / Math.max(1, artRect.width), 0, 1);
+        state.grabUV[1] = clamp(1.0 - (event.clientY - artRect.top) / Math.max(1, artRect.height), 0, 1);
+
+        topZ = Math.max(topZ + 1, 1000);
+        card.style.zIndex = String(topZ);
+        card.classList.remove('is-settling');
+        card.classList.add('is-dragging');
+        document.body.classList.add('is-dragging-sticker');
+
+        state.peel = 0.12;
+        state.lift = 0.18;
+        state.uHeld = 0.25;
+        state.velX = 0;
+        state.velY = 0;
+        state.rawVx = 0;
+        state.airX = 0;
+        state.airY = 0;
+        state.airVelX = 0;
+        state.airVelY = 0;
+        state.swingAngle = 0;
+        state.swingVel = 0;
+        state.lastVelX = 0;
+        state.lastVelY = 0;
+        state.pasting = 0;
+        state.held = true;
+        state.peeling = true;
+        state.sticking = false;
+        state.dragTiltX = 0;
+        state.dragTiltY = 0;
+        state.targetTiltX = 0;
+        state.targetTiltY = 0;
+
+        state.dragStartX = event.clientX;
+        state.dragStartY = event.clientY;
+        state.lastMoveX = event.clientX;
+        state.lastMoveY = event.clientY;
+        state.lastMoveTime = performance.now();
+        state.dragDist = 0;
+
+        drawSticker(state);
+        ensureLoop(state);
+      });
+
+      card.addEventListener('pointermove', event => {
+        if (!state.held || event.pointerId !== state.pointerId) return;
+
+        const moveDx = event.clientX - state.dragStartX;
+        const moveDy = event.clientY - state.dragStartY;
+        state.dragDist = Math.hypot(moveDx, moveDy);
+
+        card.style.left = (state.dragOrigX + moveDx) + 'px';
+        card.style.top = (state.dragOrigY + moveDy) + 'px';
+
+        const now = performance.now();
+        const dt = Math.max(4, now - state.lastMoveTime);
+        state.lastMoveTime = now;
+
+        const vx = ((event.clientX - state.lastMoveX) / dt) * 16;
+        const vy = ((event.clientY - state.lastMoveY) / dt) * 16;
+        state.lastMoveX = event.clientX;
+        state.lastMoveY = event.clientY;
+
+        state.velX = clamp(vx / 18, -1, 1);
+        state.velY = clamp(vy / 18, -1, 1);
+        state.rawVx = vx;
+        state.lastVelX = vx;
+        state.lastVelY = vy;
+        state.targetTiltY = clamp(vx * DRAG_TILT_SENSITIVITY, -maxTilt, maxTilt);
+        state.targetTiltX = clamp(-vy * DRAG_TILT_SENSITIVITY, -maxTilt, maxTilt);
+      });
+
+      function onPointerRelease(event) {
+        if (!state.held || event.pointerId !== state.pointerId) return;
+
+        try {
+          card.releasePointerCapture(event.pointerId);
+        } catch (e) {}
+
+        state.held = false;
+        state.pointerId = null;
+        state.velX = 0;
+        state.velY = 0;
+        state.rawVx = 0;
+        card.classList.remove('is-dragging');
+        document.body.classList.remove('is-dragging-sticker');
+
+        state.dragDist = Math.hypot(
+          event.clientX - state.dragStartX,
+          event.clientY - state.dragStartY
+        );
+
+        state.suppressClick = true;
+        setTimeout(() => {
+          state.suppressClick = false;
+        }, 60);
+
+        if (event.type === 'pointerup' && state.dragDist < 6) {
+          resetTapImmediate(state);
+          hasNavigatedFromHero = true;
+          goToSection('services', { historyMode: 'push' });
+          return;
+        }
+
+        const recentlyMoved = performance.now() - state.lastMoveTime < 140;
+        const dirX = recentlyMoved && Math.abs(state.lastVelX) > 0.25 ? state.lastVelX : state.grabDx;
+        const dirY = recentlyMoved && Math.abs(state.lastVelY) > 0.25 ? state.lastVelY : state.grabDy;
+        state.peelAngle = Math.atan2(-dirY, -dirX);
+        if (state.peel >= 0.95) {
+          state.peel = 1;
+        }
+        state.peeling = false;
+        state.sticking = true;
+        state.pasting = 1.0;
+        card.classList.add('is-settling');
+        ensureLoop(state);
+      }
+
+      card.addEventListener('pointerup', onPointerRelease);
+      card.addEventListener('pointercancel', onPointerRelease);
+
+      card.addEventListener('click', event => {
+        if (state.suppressClick) {
+          event.preventDefault();
+          event.stopPropagation();
+          state.suppressClick = false;
+          return;
+        }
+        event.preventDefault();
+        hasNavigatedFromHero = true;
+        goToSection('services', { historyMode: 'push' });
+      });
+
+      stickerStates.push(state);
+    });
+
+    function resizeAllStickers() {
+      stickerStates.forEach(state => {
+        if (resizeSticker(state) && !state.rafId) {
+          drawSticker(state);
+        }
+      });
+    }
+
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(resizeAllStickers, 180);
+    });
+
+    const collageEl = document.querySelector('.marketplace-collage');
+    if (collageEl && typeof ResizeObserver === 'function') {
+      const ro = new ResizeObserver(() => {
+        requestAnimationFrame(resizeAllStickers);
+      });
+      ro.observe(collageEl);
+    }
+  }
+
+  try {
+    initHeroStickers();
+  } catch (err) {
+    console.warn('Hero stickers fallback:', err);
+  }
 
   initWorkParallaxAndServiceBridge();
 
