@@ -794,7 +794,8 @@ h2 .period {
 .marketplace-collage {
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: auto;
+  overflow: visible;
   pointer-events: none;           /* only the cards themselves are clickable */
 }
 .market-card {
@@ -803,6 +804,7 @@ h2 .period {
   right: var(--r, auto);
   top: var(--t, auto);
   bottom: var(--b, auto);
+  z-index: 1;
   width: var(--w, 14%);
   display: flex;
   flex-direction: column;
@@ -811,17 +813,50 @@ h2 .period {
   min-width: 0;
   padding: 0;
   border: 0;
+  overflow: visible;
   background: transparent;
   color: var(--text);
   text-align: center;
-  cursor: pointer;
+  cursor: grab;
   pointer-events: auto;
+  perspective: 800px;
   transform: rotate(var(--rot, 0deg));
   transition: transform var(--t-med) var(--ease);
   animation: marketFloat var(--float, 10s) ease-in-out var(--delay, 0s) infinite;
 }
-.market-card:hover,
-.market-card:focus-visible { transform: translateY(-6px) rotate(0deg); }
+.market-card.is-placed {
+  animation: none !important;
+  translate: none;
+}
+.market-card.is-dragging {
+  animation: none !important;
+  transition: none;
+  cursor: grabbing;
+  z-index: 1000;
+}
+.market-card.is-settling {
+  animation: none !important;
+  transition: none;
+}
+.market-card:not(.is-dragging):not(.is-placed):hover,
+.market-card:not(.is-dragging):not(.is-placed):focus-visible {
+  transform: translateY(-6px) rotate(0deg);
+}
+body.is-dragging-sticker,
+body.is-dragging-sticker * {
+  cursor: grabbing !important;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.sticker-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: inherit;
+  width: 100%;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
 
 @keyframes marketFloat {
   0%, 100% { translate: 0 0; }
@@ -864,6 +899,7 @@ h2 .period {
     container-type: inline-size;
     background: transparent;
     box-shadow: none;
+    touch-action: none;
 }
 
 /* Transparent hero service images */
@@ -876,6 +912,16 @@ h2 .period {
     border: none;
     box-shadow: none;
     transform: scale(1.15);
+    transition: opacity var(--t-fast) ease;
+}
+.market-art[data-gl-ready="true"] img {
+    opacity: 0;
+    pointer-events: none;
+}
+.market-art canvas.sticker-gl-canvas {
+    position: absolute;
+    pointer-events: none;
+    display: block;
 }
 
 .market-caption {
@@ -889,6 +935,13 @@ h2 .period {
   text-transform: uppercase;
   text-align: center;
   color: var(--text-muted);
+  transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1), transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.market-card.is-dragging .market-caption,
+.market-card.is-settling .market-caption {
+  opacity: 0;
+  transform: translateY(4px);
+  pointer-events: none;
 }
 
 .art-orange { background: linear-gradient(145deg, #ff7b12, #f05212); }
@@ -1678,7 +1731,7 @@ h2 .period {
   .marketplace-center { width: min(560px, 100%); }
   .marketplace-center h1 { font-size: clamp(2.375rem, 9vw, 4rem); }
   .card-web       { --l: 6%;   --t: 26px; --b: auto; --r: auto; --w: clamp(66px, 13vw, 104px);  --rot: -8deg; }
-  .card-ux        { --l: 44%;  --t: 0px;  --b: auto; --r: auto; ---w: clamp(66px, 13vw, 104px);  --rot: 6deg; }
+  .card-ux        { --l: 44%;  --t: 0px;  --b: auto; --r: auto; --w: clamp(66px, 13vw, 104px);  --rot: 6deg; }
   .card-software  { --r: 12%;  --t: 42px; --b: auto; --l: auto; --w: clamp(66px, 13vw, 104px);   --rot: 7deg; }
   .card-brand     { --l: 12%;  --b: 20px; --t: auto; --r: auto; --w: clamp(66px, 13vw, 104px);   --rot: -5deg; }
   .card-marketing { --l: 52%;  --b: 0px;  --t: auto; --r: auto; --w: clamp(66px, 13vw, 104px);   --rot: 8deg; }
