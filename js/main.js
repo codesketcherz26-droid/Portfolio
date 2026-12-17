@@ -1133,13 +1133,18 @@
     }
 
     const RENDER_SCALE = 2;
-    const PAD_BASE = 36;
+    const PAD_BASE = 72;
     const REST_SCALE = 0.88;
-    const LIFT_SCALE = 1.14;
-    const DRAG_TILT_SENSITIVITY = 2.2;
-    const maxTilt = 26;
-    const DRAG_TILT_SMOOTHING = 0.08;
-    const ANIM_SPEED = 1.65;
+    const HOVER_SCALE = 0.90;
+    const LIFT_SCALE = 1.12;
+    const MID_FALL_SCALE = 0.96;
+    const FALL_DURATION = 0.62;
+    const PASTE_DURATION = 0.30;
+    const DRAG_TILT_SENSITIVITY = 0.35;
+    const maxTilt = 4;
+    const DRAG_TILT_SMOOTHING = 0.1;
+    const SWING_MAX = 10;
+    const ANIM_SPEED = 3.1;
     const ELEVATION_INTERNAL_MAX = 0.3;
     const SHEEN_TILT_SHIFT = 0.05;
     const SHEEN_TILT_DEADZONE = 0.035;
@@ -1150,12 +1155,17 @@
       'uniform float uLift;',
       'uniform float uPeelAngle;',
       'uniform float uPasting;',
+      'uniform float uHovering;',
       'uniform vec2 uScale;',
+      'uniform vec2 uRestScale;',
+      'uniform float uPinScale;',
       'uniform float uElevation;',
       'uniform vec2 uGrabUV;',
       'uniform float uHeld;',
       'uniform vec2 uAirDrag;',
       'uniform float uTime;',
+      'uniform float uFlutterAmt;',
+      'uniform float uCup;',
       'varying vec2 vUv;',
       'varying float vHi;',
       'varying float vSh;',
@@ -1167,28 +1177,48 @@
       '  float proj = dot(center, -dir) + 0.5;',
       '  float peelLine = -0.3 + uPeel * 2.0;',
       '  float rampWidth = 0.6;',
-      '  float curveAmount = uPasting > 0.5 ? 0.09 : 0.12;',
+      '  float curveAmount = uPasting > 0.5 ? 0.16 : (uHovering > 0.5 ? 0.16 : 0.12);',
       '  float t = clamp((peelLine - proj) / rampWidth, 0.0, 1.0);',
       '  float smoothT = t * t * (3.0 - 2.0 * t);',
       '  float crease = sin(smoothT * 3.14159265);',
-      '  vec2 p = center * 2.0;',
-      '  p -= dir * (crease * curveAmount * 0.85);',
+      '  vec3 p = vec3(center * 2.0, 0.0);',
+      '  p.xy -= dir * (crease * curveAmount * 0.85);',
       '  p.y += crease * curveAmount * 0.7 + (smoothT * 0.04 + uElevation * 0.12) * uLift;',
+      '  float foldShade = 0.0;',
       '  if (uHeld > 0.0) {',
-      '    float distFromGrab = clamp(length(aUV - uGrabUV) / 1.414, 0.0, 1.0);',
-      '    float loose = pow(distFromGrab, 1.25) * uHeld;',
-      '    p.y -= loose * 0.18;',
-      '    p.x += (uGrabUV.x - aUV.x) * loose * 0.06;',
-      '    p.x -= uAirDrag.x * loose * 0.22;',
-      '    p.y += uAirDrag.y * loose * 0.22;',
-      '    float wave = sin(uTime * 7.5 + aUV.x * 4.0 + aUV.y * 4.0) * loose * (0.01 + clamp(length(uAirDrag), 0.0, 1.0) * 0.05);',
-      '    p.x += wave;',
-      '    p.y += wave * 0.5;',
+      '    float dist = clamp(length(aUV - uGrabUV) / 1.414, 0.0, 1.0);',
+      '    float thin = smoothstep(0.0, 0.95, dist) * pow(dist, 0.72) * uHeld;',
+      '    p.y -= thin * 0.56;',
+      '    p.x += (uGrabUV.x - aUV.x) * thin * 0.25;',
+      '    float bowZ = sin(dist * 3.14159) * thin * 0.14;',
+      '    p.z -= bowZ;',
+      '    p.x -= uAirDrag.x * thin * 0.68;',
+      '    p.y += uAirDrag.y * thin * 0.50;',
+      '    p.z += abs(uAirDrag.x) * thin * 0.12;',
+      '    float pleat = sin((aUV.x - uGrabUV.x) * 6.0 - uAirDrag.x * 2.8) * thin * (0.045 + clamp(length(uAirDrag), 0.0, 1.0) * 0.085);',
+      '    p.z += pleat;',
+      '    foldShade = pleat - bowZ * 0.30;',
+      '    float windMag = clamp(length(uAirDrag), 0.0, 1.0);',
+      '    float flutter = sin(uTime * 5.2 - dist * 4.5) * thin * (0.006 + windMag * 0.048) * uFlutterAmt;',
+      '    p.x += flutter;',
+      '    p.y += flutter * 0.30;',
       '  }',
-      '  p *= (1.0 + 0.15 * uElevation);',
-      '  vHi = crease * (uPasting > 0.5 ? 0.45 : 0.85);',
-      '  vSh = pow(crease, 1.5) * (uPasting > 0.5 ? 0.18 : 0.35);',
-      '  gl_Position = vec4(p * uScale, 0.0, 1.0);',
+      '  if (uCup > 0.0) {',
+      '    vec2 fromCenter = aUV - vec2(0.5);',
+      '    float r2 = clamp(dot(fromCenter, fromCenter) * 2.0, 0.0, 1.0);',
+      '    p.z += r2 * uCup * 0.24;',
+      '    p.xy -= fromCenter * r2 * uCup * 0.14;',
+      '    foldShade += r2 * uCup * 0.16;',
+      '  }',
+      '  vec2 grabP = (uGrabUV - 0.5) * 2.0;',
+      '  vec2 pinOrigin = grabP * step(0.5, uPinScale);',
+      '  float elevScale = 1.0 + 0.15 * uElevation;',
+      '  vec2 scaledXY = pinOrigin * uRestScale + (p.xy - pinOrigin) * (uScale * elevScale);',
+      '  float persp = 1.0 / (1.0 - clamp(p.z, -0.5, 0.5) * 0.45);',
+      '  vec2 finalXY = pinOrigin * uRestScale + (scaledXY - pinOrigin * uRestScale) * persp;',
+      '  vHi = crease * (uPasting > 0.5 ? 0.42 : 0.80) + max(0.0, foldShade) * 1.15;',
+      '  vSh = pow(crease, 1.5) * (uPasting > 0.5 ? 0.18 : 0.35) + max(0.0, -foldShade) * 1.35;',
+      '  gl_Position = vec4(finalXY, clamp(-p.z * 0.5, -0.8, 0.8), 1.0);',
       '}'
     ].join('\n');
 
@@ -1215,7 +1245,7 @@
       '  float bandPos = dot(vUv - 0.5, sheenDir) - shift * 0.5;',
       '  float sheenBand = exp(-bandPos * bandPos * 18.0);',
       '  float sheen = sheenBand * uSheenStrength * sheenGate;',
-      '  float hiW = clamp(vHi, 0.0, 1.0) * 0.32;',
+      '  float hiW = clamp(vHi, 0.0, 1.0) * 0.28;',
       '  vec3 color = tex.rgb;',
       '  color *= (1.0 - clamp(vSh, 0.0, 0.65));',
       '  color += uSheenColor * (sheen * 0.5 + hiW);',
@@ -1223,7 +1253,7 @@
       '}'
     ].join('\n');
 
-    const SEGMENTS = 32;
+    const SEGMENTS = 40;
     const vertPositions = new Float32Array((SEGMENTS + 1) * (SEGMENTS + 1) * 2);
     let vPtr = 0;
     for (let r = 0; r <= SEGMENTS; r++) {
@@ -1287,6 +1317,11 @@
       return x * x * (3 - 2 * x);
     }
 
+    function boostVelocity(rawPxPerFrame) {
+      const scaled = (rawPxPerFrame / 18) * 2.6;
+      return Math.sign(scaled) * Math.min(1.0, Math.pow(Math.abs(scaled), 0.72));
+    }
+
     let topZ = 1000;
     const stickerStates = [];
 
@@ -1297,7 +1332,7 @@
       if (!artW || !artH) return false;
 
       const maxDim = Math.max(artW, artH);
-      const pad = Math.round(PAD_BASE + maxDim * 0.45);
+      const pad = Math.round(PAD_BASE + maxDim * 0.72);
       const canvasCssW = artW + pad * 2;
       const canvasCssH = artH + pad * 2;
       state.canvas.style.left = -pad + 'px';
@@ -1345,8 +1380,11 @@
       }
 
       const s = smoothstep01(state.lift);
-      const shadowT = smoothstep01(Math.max(state.lift, state.peel));
+      const dragWeight = state.held || state.falling || state.sticking ? smoothstep01(Math.max(state.lift, state.uHeld, state.cup * 0.45)) : 0;
+      const hoverWeight = state.held || state.falling || state.sticking ? Math.max(smoothstep01(state.peel / 0.45), dragWeight) : smoothstep01(state.peel / 0.45);
       const elevation = s * ELEVATION_INTERNAL_MAX;
+      const pinScale = state.held || state.falling || state.sticking || state.uHeld > 0.01 ? 1.0 : 0.0;
+      const isHoverCurl = !state.held && !state.falling && !state.sticking && (state.hovered || state.peel > 0.001) ? 1.0 : 0.0;
 
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
@@ -1359,18 +1397,27 @@
       gl.uniform1f(state.u.uLift, state.lift);
       gl.uniform1f(state.u.uPeelAngle, state.peelAngle);
       gl.uniform1f(state.u.uPasting, state.pasting);
+      gl.uniform1f(state.u.uHovering, isHoverCurl);
       gl.uniform2f(
         state.u.uScale,
         state.baseScale[0] * state.displayScale,
         state.baseScale[1] * state.displayScale
       );
+      gl.uniform2f(
+        state.u.uRestScale,
+        state.baseScale[0] * REST_SCALE,
+        state.baseScale[1] * REST_SCALE
+      );
+      gl.uniform1f(state.u.uPinScale, pinScale);
       gl.uniform1f(state.u.uElevation, elevation);
       gl.uniform2f(state.u.uGrabUV, state.grabUV[0], state.grabUV[1]);
       gl.uniform1f(state.u.uHeld, state.uHeld);
       gl.uniform2f(state.u.uAirDrag, state.airX, state.airY);
       gl.uniform1f(state.u.uTime, state.elapsedTime);
+      gl.uniform1f(state.u.uFlutterAmt, state.held ? 1.0 : 0.0);
+      gl.uniform1f(state.u.uCup, state.cup);
       gl.uniform2f(state.u.uTilt, state.dragTiltY, state.dragTiltX);
-      gl.uniform1f(state.u.uSheenStrength, 0.30);
+      gl.uniform1f(state.u.uSheenStrength, state.sheenStrength);
       gl.uniform1f(state.u.uSheenTiltShift, SHEEN_TILT_SHIFT);
       gl.uniform1f(state.u.uSheenTiltDeadzone, SHEEN_TILT_DEADZONE);
       gl.uniform1f(state.u.uMaxTiltDeg, maxTilt);
@@ -1378,11 +1425,33 @@
 
       gl.drawElements(gl.TRIANGLES, meshIndices.length, gl.UNSIGNED_SHORT, 0);
 
-      const shY = 2 + 20 * shadowT;
-      const shBlur = 5 + 25 * shadowT;
-      const shAlpha = 0.22 + 0.14 * shadowT;
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+      const restY = isLight ? 3 : 2;
+      const hoverY = isLight ? 10 : 9;
+      const liftY = isLight ? 28 : 24;
+      const restBlur = isLight ? 6 : 5;
+      const hoverBlur = isLight ? 18 : 16;
+      const liftBlur = isLight ? 38 : 34;
+      const restAlpha = isLight ? 0.22 : 0.35;
+      const hoverAlpha = isLight ? 0.26 : 0.44;
+      const liftAlpha = isLight ? 0.40 : 0.60;
+
+      const hoverOffsetScale = hoverWeight * (1 - dragWeight);
+      const fallShadowX = state.falling ? state.fallShadowX : 0;
+      const shX = -Math.cos(state.peelAngle) * 3.0 * hoverOffsetScale + fallShadowX;
+      const hoverDirY = -Math.sin(state.peelAngle) * 2.0 * hoverOffsetScale;
+
+      const baseY = restY + (hoverY - restY) * hoverWeight;
+      const baseBlur = restBlur + (hoverBlur - restBlur) * hoverWeight;
+      const baseAlpha = restAlpha + (hoverAlpha - restAlpha) * hoverWeight;
+
+      const shY = baseY + (liftY - baseY) * dragWeight + hoverDirY;
+      const shBlur = baseBlur + (liftBlur - baseBlur) * dragWeight;
+      const shAlpha = baseAlpha + (liftAlpha - baseAlpha) * dragWeight;
       state.canvas.style.filter =
-        'drop-shadow(0px ' +
+        'drop-shadow(' +
+        shX.toFixed(2) +
+        'px ' +
         shY.toFixed(2) +
         'px ' +
         shBlur.toFixed(2) +
@@ -1396,24 +1465,19 @@
       state.lastFrameTime = now;
       state.elapsedTime += dt;
 
-      const targetHeld = state.held ? 1.0 : 0.0;
-      const heldLerp = state.held ? 0.18 : 0.11;
-      state.uHeld += (targetHeld - state.uHeld) * heldLerp;
-
-      const targetScale = state.held ? LIFT_SCALE : REST_SCALE;
-      state.displayScale += (targetScale - state.displayScale) * 0.22;
-
-      // Damped spring-pendulum air drag so loose corners lag behind and gently swing on stop
-      state.airVelX = (state.airVelX + (state.velX - state.airX) * 0.22) * 0.72;
-      state.airVelY = (state.airVelY + (state.velY - state.airY) * 0.22) * 0.72;
-      state.airX += state.airVelX;
-      state.airY += state.airVelY;
-
-      const targetSwing = state.held ? clamp(-state.rawVx * 0.65, -22, 22) : 0;
-      state.swingVel = (state.swingVel + (targetSwing - state.swingAngle) * 0.18) * 0.74;
-      state.swingAngle += state.swingVel;
-
       if (state.held) {
+        state.uHeld += (1.0 - state.uHeld) * 0.24;
+        state.cup += (0 - state.cup) * 0.25;
+        state.displayScale += (LIFT_SCALE - state.displayScale) * 0.24;
+        state.sheenStrength += (0.26 - state.sheenStrength) * 0.22;
+
+        // Responsive air-lag follower so even slow-to-moderate drag clearly bends the tail
+        state.airX += (state.velX - state.airX) * 0.28;
+        state.airY += (state.velY - state.airY) * 0.28;
+
+        const targetSwing = clamp(-state.rawVx * 0.35, -SWING_MAX, SWING_MAX);
+        state.swingAngle += (targetSwing - state.swingAngle) * 0.16;
+
         if (state.peeling) {
           state.peel = Math.min(1, state.peel + dt * ANIM_SPEED);
           state.lift = Math.min(1, state.lift + dt * ANIM_SPEED);
@@ -1423,26 +1487,114 @@
         }
         state.dragTiltX += (state.targetTiltX - state.dragTiltX) * DRAG_TILT_SMOOTHING;
         state.dragTiltY += (state.targetTiltY - state.dragTiltY) * DRAG_TILT_SMOOTHING;
-        state.targetTiltX *= 0.90;
-        state.targetTiltY *= 0.90;
-        state.velX *= 0.86;
-        state.velY *= 0.86;
-        state.rawVx *= 0.86;
+        state.targetTiltX *= 0.88;
+        state.targetTiltY *= 0.88;
+        state.velX *= 0.85;
+        state.velY *= 0.85;
+        state.rawVx *= 0.85;
+      } else if (state.falling) {
+        // Phase A (~620ms): 2 slow airy glides with concave cup curve (center down, 4 corners up)
+        state.fallProgress = Math.min(1, state.fallProgress + dt / FALL_DURATION);
+        const t = state.fallProgress;
+        const yProgress = Math.pow(t, 1.45);
+        const linearEnv = 1.0 - t;
+        const glidePhase = t * Math.PI * 2.0;
+        const glideWave = Math.sin(glidePhase);
+        const swayX = glideWave * 14 * linearEnv;
+        const swayRot = glideWave * 10 * linearEnv;
+        const cupRamp = smoothstep01(t / 0.25);
+        const cupHold = 0.90 + 0.10 * Math.sin(t * Math.PI);
+
+        state.cup = cupRamp * cupHold;
+        state.uHeld = state.dropStartHeld * (1.0 - yProgress);
+        state.peel = state.dropStartPeel * (1.0 - yProgress);
+        state.airX = Math.cos(glidePhase) * linearEnv * 0.40;
+        state.airY = 0;
+        state.fallShadowX = swayX * 0.22;
+        state.swingAngle = state.dropStartSwing * linearEnv + swayRot;
+        state.dragTiltX = state.dropStartTiltX * linearEnv;
+        state.dragTiltY = state.dropStartTiltY * linearEnv;
+        state.sheenStrength += (0.08 - state.sheenStrength) * 0.28;
+        state.lift = state.dropStartLift * (1.0 - 0.55 * yProgress);
+        state.displayScale = state.dropStartScale + (MID_FALL_SCALE - state.dropStartScale) * yProgress;
+
+        state.card.style.left = (state.dropLeft + swayX).toFixed(2) + 'px';
+        state.card.style.top = state.dropTop + 'px';
+
+        if (state.fallProgress >= 1) {
+          state.falling = false;
+          state.uHeld = 0;
+          state.peel = 0;
+          state.airX = 0;
+          state.airY = 0;
+          state.fallShadowX = 0;
+          state.swingAngle = 0;
+          state.dragTiltX = 0;
+          state.dragTiltY = 0;
+          state.card.style.left = state.dropLeft + 'px';
+          state.card.style.top = state.dropTop + 'px';
+
+          // Start Phase B (~300ms): center lands first, then 4 corners flatten out cleanly
+          state.sticking = true;
+          state.pasteProgress = 0;
+          state.pasteStartCup = state.cup;
+          state.pasteStartPeel = 0;
+          state.pasteStartLift = state.lift;
+          state.pasteStartScale = state.displayScale;
+          state.pasting = 0;
+        }
       } else if (state.sticking) {
-        state.peel = Math.max(0, state.peel - dt * ANIM_SPEED);
-        state.lift = Math.max(0, state.lift - dt * ANIM_SPEED);
-        state.dragTiltX *= 0.88;
-        state.dragTiltY *= 0.88;
-        if (state.peel <= 0.01 && state.lift <= 0.01) {
+        // Phase B (~300ms): cubic ease-out unroll as outer corners flatten onto exact drop spot
+        state.pasteProgress = Math.min(1, state.pasteProgress + dt / PASTE_DURATION);
+        const easePaste = 1.0 - Math.pow(1.0 - state.pasteProgress, 3.0);
+        state.uHeld = 0;
+        state.peel = 0;
+        state.cup = state.pasteStartCup * (1.0 - easePaste);
+        state.airX = 0;
+        state.airY = 0;
+        state.fallShadowX = 0;
+        state.swingAngle = 0;
+        state.dragTiltX = 0;
+        state.dragTiltY = 0;
+        state.sheenStrength = 0.08 + 0.18 * easePaste;
+        state.lift = state.pasteStartLift * (1.0 - easePaste);
+        state.displayScale = state.pasteStartScale + (REST_SCALE - state.pasteStartScale) * easePaste;
+
+        if (state.pasteProgress >= 1) {
+          state.cup = 0;
           state.peel = 0;
           state.lift = 0;
+          state.displayScale = REST_SCALE;
+          state.sheenStrength = 0.26;
           state.sticking = false;
           state.pasting = 0;
           state.card.classList.remove('is-settling');
         }
+      } else if (state.hovered) {
+        state.pasting = 0;
+        state.sheenStrength += (0.26 - state.sheenStrength) * 0.22;
+        state.uHeld += (0 - state.uHeld) * 0.26;
+        state.cup *= 0.78;
+        state.displayScale += (HOVER_SCALE - state.displayScale) * 0.26;
+        state.peel += (0.45 - state.peel) * 0.22;
+        state.lift += (0.22 - state.lift) * 0.22;
+        state.airX *= 0.78;
+        state.airY *= 0.78;
+        state.swingAngle *= 0.76;
+        state.dragTiltX *= 0.76;
+        state.dragTiltY *= 0.76;
       } else {
-        state.dragTiltX *= 0.88;
-        state.dragTiltY *= 0.88;
+        state.sheenStrength += (0.26 - state.sheenStrength) * 0.22;
+        state.uHeld += (0 - state.uHeld) * 0.26;
+        state.cup *= 0.78;
+        state.displayScale += (REST_SCALE - state.displayScale) * 0.22;
+        state.peel += (0 - state.peel) * 0.22;
+        state.lift += (0 - state.lift) * 0.22;
+        state.airX *= 0.78;
+        state.airY *= 0.78;
+        state.swingAngle *= 0.76;
+        state.dragTiltX *= 0.76;
+        state.dragTiltY *= 0.76;
       }
 
       state.inner.style.transform =
@@ -1456,38 +1608,40 @@
 
       drawSticker(state);
 
+      const targetScale = state.held ? LIFT_SCALE : (state.hovered && !state.falling && !state.sticking ? HOVER_SCALE : REST_SCALE);
+      const targetPeel = state.hovered && !state.held && !state.falling && !state.sticking ? 0.45 : 0;
+      const targetLift = state.hovered && !state.held && !state.falling && !state.sticking ? 0.22 : 0;
       const settled =
         !state.held &&
+        !state.falling &&
         !state.sticking &&
-        state.peel <= 0.001 &&
-        state.lift <= 0.001 &&
+        Math.abs(state.peel - targetPeel) <= 0.002 &&
+        Math.abs(state.lift - targetLift) <= 0.002 &&
         state.uHeld <= 0.005 &&
-        Math.abs(state.displayScale - REST_SCALE) < 0.002 &&
+        state.cup <= 0.002 &&
+        Math.abs(state.displayScale - targetScale) < 0.002 &&
         Math.abs(state.airX) < 0.005 &&
         Math.abs(state.airY) < 0.005 &&
-        Math.abs(state.airVelX) < 0.004 &&
-        Math.abs(state.airVelY) < 0.004 &&
         Math.abs(state.swingAngle) < 0.05 &&
-        Math.abs(state.swingVel) < 0.04 &&
         Math.abs(state.dragTiltX) < 0.05 &&
         Math.abs(state.dragTiltY) < 0.05;
 
       if (settled) {
-        state.peel = 0;
-        state.lift = 0;
+        state.peel = targetPeel;
+        state.lift = targetLift;
         state.uHeld = 0;
-        state.displayScale = REST_SCALE;
+        state.cup = 0;
+        state.displayScale = targetScale;
         state.velX = 0;
         state.velY = 0;
         state.rawVx = 0;
         state.airX = 0;
         state.airY = 0;
-        state.airVelX = 0;
-        state.airVelY = 0;
         state.swingAngle = 0;
-        state.swingVel = 0;
         state.dragTiltX = 0;
         state.dragTiltY = 0;
+        state.sheenStrength = 0.26;
+        state.falling = false;
         state.sticking = false;
         state.peeling = false;
         state.pasting = 0;
@@ -1516,24 +1670,27 @@
       state.peel = 0;
       state.lift = 0;
       state.uHeld = 0;
+      state.cup = 0;
       state.displayScale = REST_SCALE;
       state.velX = 0;
       state.velY = 0;
       state.rawVx = 0;
       state.airX = 0;
       state.airY = 0;
-      state.airVelX = 0;
-      state.airVelY = 0;
       state.swingAngle = 0;
-      state.swingVel = 0;
       state.dragTiltX = 0;
       state.dragTiltY = 0;
       state.targetTiltX = 0;
       state.targetTiltY = 0;
       state.held = false;
+      state.hovered = false;
       state.peeling = false;
+      state.falling = false;
+      state.fallProgress = 0;
       state.sticking = false;
+      state.pasteProgress = 0;
       state.pasting = 0;
+      state.sheenStrength = 0.26;
       state.card.classList.remove('is-dragging', 'is-settling');
       state.inner.style.transform = '';
       drawSticker(state);
@@ -1629,12 +1786,17 @@
           uLift: gl.getUniformLocation(program, 'uLift'),
           uPeelAngle: gl.getUniformLocation(program, 'uPeelAngle'),
           uPasting: gl.getUniformLocation(program, 'uPasting'),
+          uHovering: gl.getUniformLocation(program, 'uHovering'),
           uScale: gl.getUniformLocation(program, 'uScale'),
+          uRestScale: gl.getUniformLocation(program, 'uRestScale'),
+          uPinScale: gl.getUniformLocation(program, 'uPinScale'),
           uElevation: gl.getUniformLocation(program, 'uElevation'),
           uGrabUV: gl.getUniformLocation(program, 'uGrabUV'),
           uHeld: gl.getUniformLocation(program, 'uHeld'),
           uAirDrag: gl.getUniformLocation(program, 'uAirDrag'),
           uTime: gl.getUniformLocation(program, 'uTime'),
+          uFlutterAmt: gl.getUniformLocation(program, 'uFlutterAmt'),
+          uCup: gl.getUniformLocation(program, 'uCup'),
           uTilt: gl.getUniformLocation(program, 'uTilt'),
           uSheenStrength: gl.getUniformLocation(program, 'uSheenStrength'),
           uSheenTiltShift: gl.getUniformLocation(program, 'uSheenTiltShift'),
@@ -1647,8 +1809,28 @@
         peelAngle: Math.PI * 0.25,
         pasting: 0,
         held: false,
+        hovered: false,
         peeling: false,
+        falling: false,
+        fallProgress: 0,
         sticking: false,
+        pasteProgress: 0,
+        dropLeft: 0,
+        dropTop: 0,
+        dropStartHeld: 0,
+        dropStartLift: 0,
+        dropStartScale: REST_SCALE,
+        dropStartSwing: 0,
+        dropStartTiltX: 0,
+        dropStartTiltY: 0,
+        pasteStartPeel: 0,
+        pasteStartLift: 0,
+        pasteStartScale: REST_SCALE,
+        cup: 0,
+        dropStartPeel: 0,
+        pasteStartCup: 0,
+        fallShadowX: 0,
+        sheenStrength: 0.26,
         grabUV: [0.5, 0.5],
         uHeld: 0,
         velX: 0,
@@ -1656,10 +1838,7 @@
         rawVx: 0,
         airX: 0,
         airY: 0,
-        airVelX: 0,
-        airVelY: 0,
         swingAngle: 0,
-        swingVel: 0,
         lastVelX: 0,
         lastVelY: 0,
         elapsedTime: 0,
@@ -1669,6 +1848,8 @@
         targetTiltY: 0,
         dragOrigX: 0,
         dragOrigY: 0,
+        grabOffsetX: 0,
+        grabOffsetY: 0,
         dragStartX: 0,
         dragStartY: 0,
         lastMoveX: 0,
@@ -1680,6 +1861,7 @@
         dragDist: 0,
         pointerId: null,
         suppressClick: false,
+        suppressClickTimer: null,
         rafId: null
       };
 
@@ -1708,10 +1890,38 @@
         img.addEventListener('load', uploadTexture, { once: true });
       }
 
+      function updateHoverCornerAngle(event) {
+        const rect = inner.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const dx = event.clientX - cx;
+        const dy = event.clientY - cy;
+        state.peelAngle = Math.atan2(Math.abs(dy) > 0.5 ? dy : 1, Math.abs(dx) > 0.5 ? dx : 1);
+      }
+
+      card.addEventListener('pointerenter', event => {
+        if (event.pointerType === 'touch' || state.held || state.falling || state.sticking) return;
+        updateHoverCornerAngle(event);
+        state.pasting = 0;
+        state.hovered = true;
+        ensureLoop(state);
+      });
+
+      card.addEventListener('pointerleave', () => {
+        if (!state.hovered) return;
+        state.hovered = false;
+        if (!state.held && !state.falling && !state.sticking) {
+          ensureLoop(state);
+        }
+      });
+
       card.addEventListener('pointerdown', event => {
         if (event.pointerType === 'mouse' && event.button !== 0) return;
         event.preventDefault();
 
+        clearTimeout(state.suppressClickTimer);
+        state.suppressClick = false;
+        state.hovered = false;
         state.pointerId = event.pointerId;
         try {
           card.setPointerCapture(event.pointerId);
@@ -1737,22 +1947,39 @@
         state.dragOrigX = origX;
         state.dragOrigY = origY;
 
-        const rect = inner.getBoundingClientRect();
-        const ox = event.clientX - rect.left;
-        const oy = event.clientY - rect.top;
-        inner.style.transformOrigin = ox + 'px ' + oy + 'px';
+        const parentEl = card.offsetParent || card.parentElement || document.body;
+        const parentRect = parentEl.getBoundingClientRect();
+        state.grabOffsetX = event.clientX - (parentRect.left + origX);
+        state.grabOffsetY = event.clientY - (parentRect.top + origY);
 
-        const cx = rect.left + rect.width / 2;
-        const cy = rect.top + rect.height / 2;
+        // Inverse-rotate pointer into card-local pixels so transformOrigin and uGrabUV stay 1:1
+        const cardCs = getComputedStyle(card);
+        const rotDeg = parseFloat(cardCs.getPropertyValue('--rot')) || 0;
+        const rotRad = (-rotDeg * Math.PI) / 180;
+        const cardCenterX = parentRect.left + origX + inner.offsetWidth / 2;
+        const cardCenterY = parentRect.top + origY + inner.offsetHeight / 2;
+        const relX = event.clientX - cardCenterX;
+        const relY = event.clientY - cardCenterY;
+        const localDx = relX * Math.cos(rotRad) - relY * Math.sin(rotRad);
+        const localDy = relX * Math.sin(rotRad) + relY * Math.cos(rotRad);
+        const ox = inner.offsetWidth / 2 + localDx;
+        const oy = inner.offsetHeight / 2 + localDy;
+        inner.style.transformOrigin = ox.toFixed(2) + 'px ' + oy.toFixed(2) + 'px';
+
+        const cx = parentRect.left + origX + card.offsetWidth / 2;
+        const cy = parentRect.top + origY + card.offsetHeight / 2;
         const dx = event.clientX - cx;
         const dy = event.clientY - cy;
         state.grabDx = Math.abs(dx) + Math.abs(dy) > 0.5 ? dx : 1;
         state.grabDy = Math.abs(dx) + Math.abs(dy) > 0.5 ? dy : 1;
         state.peelAngle = Math.atan2(state.grabDy, state.grabDx);
 
-        const artRect = art.getBoundingClientRect();
-        state.grabUV[0] = clamp((event.clientX - artRect.left) / Math.max(1, artRect.width), 0, 1);
-        state.grabUV[1] = clamp(1.0 - (event.clientY - artRect.top) / Math.max(1, artRect.height), 0, 1);
+        const artW = Math.max(1, art.clientWidth);
+        const artH = Math.max(1, art.clientHeight);
+        const artLocalX = ox - art.offsetLeft;
+        const artLocalY = oy - art.offsetTop;
+        state.grabUV[0] = clamp(artLocalX / artW, 0, 1);
+        state.grabUV[1] = clamp(1.0 - artLocalY / artH, 0, 1);
 
         topZ = Math.max(topZ + 1, 1000);
         card.style.zIndex = String(topZ);
@@ -1768,16 +1995,16 @@
         state.rawVx = 0;
         state.airX = 0;
         state.airY = 0;
-        state.airVelX = 0;
-        state.airVelY = 0;
         state.swingAngle = 0;
-        state.swingVel = 0;
         state.lastVelX = 0;
         state.lastVelY = 0;
         state.pasting = 0;
         state.held = true;
         state.peeling = true;
+        state.falling = false;
+        state.fallProgress = 0;
         state.sticking = false;
+        state.pasteProgress = 0;
         state.dragTiltX = 0;
         state.dragTiltY = 0;
         state.targetTiltX = 0;
@@ -1795,14 +2022,20 @@
       });
 
       card.addEventListener('pointermove', event => {
+        if (state.hovered && !state.held && !state.falling && !state.sticking && event.pointerType !== 'touch') {
+          updateHoverCornerAngle(event);
+          if (!state.rafId) drawSticker(state);
+        }
         if (!state.held || event.pointerId !== state.pointerId) return;
+
+        const parentEl = card.offsetParent || card.parentElement || document.body;
+        const parentRect = parentEl.getBoundingClientRect();
+        card.style.left = (event.clientX - parentRect.left - state.grabOffsetX) + 'px';
+        card.style.top = (event.clientY - parentRect.top - state.grabOffsetY) + 'px';
 
         const moveDx = event.clientX - state.dragStartX;
         const moveDy = event.clientY - state.dragStartY;
         state.dragDist = Math.hypot(moveDx, moveDy);
-
-        card.style.left = (state.dragOrigX + moveDx) + 'px';
-        card.style.top = (state.dragOrigY + moveDy) + 'px';
 
         const now = performance.now();
         const dt = Math.max(4, now - state.lastMoveTime);
@@ -1813,8 +2046,8 @@
         state.lastMoveX = event.clientX;
         state.lastMoveY = event.clientY;
 
-        state.velX = clamp(vx / 18, -1, 1);
-        state.velY = clamp(vy / 18, -1, 1);
+        state.velX = boostVelocity(vx);
+        state.velY = boostVelocity(vy);
         state.rawVx = vx;
         state.lastVelX = vx;
         state.lastVelY = vy;
@@ -1822,54 +2055,97 @@
         state.targetTiltX = clamp(-vy * DRAG_TILT_SENSITIVITY, -maxTilt, maxTilt);
       });
 
+      function startDropSequence(releaseDx, releaseDy) {
+        state.peeling = false;
+        state.falling = true;
+        state.fallProgress = 0;
+        state.sticking = false;
+        state.pasteProgress = 0;
+        state.pasting = 0;
+        state.dropStartHeld = Math.max(state.uHeld, 0.35);
+        state.dropStartPeel = state.peel;
+        state.dropStartLift = Math.max(state.lift, 0.5);
+        state.dropStartScale = state.displayScale;
+        state.dropStartSwing = state.swingAngle;
+        state.dropStartTiltX = state.dragTiltX;
+        state.dropStartTiltY = state.dragTiltY;
+        state.cup = 0;
+        state.fallShadowX = 0;
+        state.peel = 1.0;
+        state.peelAngle = Math.atan2(releaseDy, releaseDx);
+        card.classList.add('is-settling');
+        ensureLoop(state);
+      }
+
       function onPointerRelease(event) {
-        if (!state.held || event.pointerId !== state.pointerId) return;
+        if (!state.held) return;
+        if (event && event.pointerId !== undefined && state.pointerId !== null && event.pointerId !== state.pointerId) {
+          return;
+        }
 
-        try {
-          card.releasePointerCapture(event.pointerId);
-        } catch (e) {}
-
+        const capturedId = state.pointerId;
         state.held = false;
         state.pointerId = null;
+
+        if (capturedId !== null) {
+          try {
+            if (typeof card.hasPointerCapture !== 'function' || card.hasPointerCapture(capturedId)) {
+              card.releasePointerCapture(capturedId);
+            }
+          } catch (e) {}
+        }
+
+        // Lock exact drop coordinates before Phase A feather fall and Phase B unroll paste
+        const hasValidCoords =
+          event &&
+          typeof event.clientX === 'number' &&
+          typeof event.clientY === 'number' &&
+          !((event.type === 'pointercancel' || event.type === 'lostpointercapture') && event.clientX === 0 && event.clientY === 0);
+        const dropClientX = hasValidCoords ? event.clientX : state.lastMoveX;
+        const dropClientY = hasValidCoords ? event.clientY : state.lastMoveY;
+        const parentEl = card.offsetParent || card.parentElement || document.body;
+        const parentRect = parentEl.getBoundingClientRect();
+
+        state.dropLeft = dropClientX - parentRect.left - state.grabOffsetX;
+        state.dropTop = dropClientY - parentRect.top - state.grabOffsetY;
+        card.style.left = state.dropLeft + 'px';
+        card.style.top = state.dropTop + 'px';
+        state.dragDist = Math.hypot(dropClientX - state.dragStartX, dropClientY - state.dragStartY);
+
         state.velX = 0;
         state.velY = 0;
         state.rawVx = 0;
         card.classList.remove('is-dragging');
         document.body.classList.remove('is-dragging-sticker');
 
-        state.dragDist = Math.hypot(
-          event.clientX - state.dragStartX,
-          event.clientY - state.dragStartY
-        );
-
         state.suppressClick = true;
-        setTimeout(() => {
+        clearTimeout(state.suppressClickTimer);
+        state.suppressClickTimer = setTimeout(() => {
           state.suppressClick = false;
-        }, 60);
+        }, 320);
 
-        if (event.type === 'pointerup' && state.dragDist < 6) {
+        if (event && event.type === 'pointerup' && state.dragDist < 6) {
           resetTapImmediate(state);
           hasNavigatedFromHero = true;
           goToSection('services', { historyMode: 'push' });
           return;
         }
 
-        const recentlyMoved = performance.now() - state.lastMoveTime < 140;
-        const dirX = recentlyMoved && Math.abs(state.lastVelX) > 0.25 ? state.lastVelX : state.grabDx;
-        const dirY = recentlyMoved && Math.abs(state.lastVelY) > 0.25 ? state.lastVelY : state.grabDy;
-        state.peelAngle = Math.atan2(-dirY, -dirX);
-        if (state.peel >= 0.95) {
-          state.peel = 1;
+        if (event && (event.type === 'pointercancel' || event.type === 'lostpointercapture' || event.type === 'blur')) {
+          startDropSequence(state.grabDx, -Math.abs(state.grabDy || 1) - 10);
+          return;
         }
-        state.peeling = false;
-        state.sticking = true;
-        state.pasting = 1.0;
-        card.classList.add('is-settling');
-        ensureLoop(state);
+
+        const recentlyMoved = performance.now() - state.lastMoveTime < 140;
+        const releaseDx = recentlyMoved && Math.abs(state.lastVelX) > 0.25 ? state.lastVelX : state.grabDx;
+        const releaseDy = -Math.abs(state.grabDy || 1) - 10;
+        startDropSequence(releaseDx, releaseDy);
       }
 
       card.addEventListener('pointerup', onPointerRelease);
       card.addEventListener('pointercancel', onPointerRelease);
+      card.addEventListener('lostpointercapture', onPointerRelease);
+      state.forceRelease = onPointerRelease;
 
       card.addEventListener('click', event => {
         if (state.suppressClick) {
@@ -1899,6 +2175,32 @@
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(resizeAllStickers, 180);
     });
+
+    function releaseAllHeldStickers() {
+      document.body.classList.remove('is-dragging-sticker');
+      stickerStates.forEach(state => {
+        if (state.held && typeof state.forceRelease === 'function') {
+          state.forceRelease({ type: 'blur' });
+        }
+      });
+    }
+
+    window.addEventListener('blur', releaseAllHeldStickers);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) releaseAllHeldStickers();
+    });
+
+    if (typeof MutationObserver === 'function') {
+      const themeObs = new MutationObserver(() => {
+        stickerStates.forEach(state => {
+          if (!state.rafId) drawSticker(state);
+        });
+      });
+      themeObs.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['data-theme']
+      });
+    }
 
     const collageEl = document.querySelector('.marketplace-collage');
     if (collageEl && typeof ResizeObserver === 'function') {
