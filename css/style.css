@@ -1,5 +1,5 @@
 /* ==========================================================================
-   CODE SKETCHERZ — DESIGN SYSTEM
+   CODE SKETCHERZ - DESIGN SYSTEM
    One stylesheet, one set of tokens. Light + dark themes are driven entirely
    by the custom properties below (html[data-theme]); a few state/accessibility
    overrides intentionally use !important where they must beat component styles.
@@ -24,7 +24,7 @@
    01  TOKENS
    ========================================================================== */
 :root {
-  /* Brand — unchanged */
+  /* Brand - unchanged */
   --yellow: #FFC928;
   --yellow-deep: #E8AE00;
   --ink: #141416;
@@ -158,7 +158,7 @@
 
 /* Services/Testimonials beige block was nearly indistinguishable from the
    page background on laptop and wider screens. Swap in a slightly deeper
-   beige there only — mobile/tablet (≤960px) keep the original colour. */
+   beige there only; mobile/tablet (<=960px) keep the original colour. */
 @media (min-width: 961px) {
   :root[data-theme="light"] { --block-grey: var(--block-grey-desktop); }
 }
@@ -173,6 +173,7 @@ html, body {
   width: 100%;
   height: 100%;
   overflow: hidden;
+  overscroll-behavior: none;
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-sans);
@@ -198,6 +199,7 @@ a, button, [role="button"], [role="tab"], .nav-item, .footer-nav-link,
   -webkit-tap-highlight-color: transparent;
 }
 a, button, [role="button"] {
+  touch-action: manipulation;
   -webkit-user-select: none;
   user-select: none;
 }
@@ -394,7 +396,7 @@ body[data-header-tone="light"] .site-header { --hdr-ink: #f4f4f5; --hdr-muted: r
   font-size: 0.6875rem;
 }
 :root[data-theme="dark"] .work-cta--secondary { background: #ffffff; }
-.work-cta--secondary:hover { transform: translateY(-1px); box-shadow: 0 8px 18px -10px rgba(0, 0, 0, 0.5); }
+.work-cta--secondary:hover { transform: translateY(-1px); box-shadow: none; }
 
 .mode-toggle-btn {
   width: 44px;
@@ -565,27 +567,40 @@ h2 .period {
   white-space: nowrap;
 }
 
-/* ---- Wave divider (canvas → block) ----
-   The svg is deliberately rendered 2px taller than its wrapper and nudged up
-   by 1px, then clipped by overflow:hidden. That overscan hides the hairline
-   of mismatched background color that sub-pixel rounding/antialiasing would
-   otherwise leave along the crest on some mobile screens. */
+/* ---- Wave divider (canvas to block) ----
+   Overscan wrapper and SVG on all sides with GPU compositing and a top
+   background cap so fractional browser zoom never reveals a seam or triangle. */
 .wave-divider-wrap,
 .wave-divider {
   display: block;
   position: relative;
+  z-index: 1;
+  width: 100%;
+  margin: -2px 0;
   line-height: 0;
   overflow: hidden;
   background: var(--block-yellow);
+  transform: translateZ(0);
+}
+.wave-divider-wrap::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: var(--bg);
+  z-index: 0;
+  pointer-events: none;
 }
 .panel.services .wave-divider-wrap,
 .panel.testimonial .wave-divider-wrap { background: var(--block-grey); }
 .wave-divider-wrap svg {
+  position: relative;
+  z-index: 1;
   display: block;
-  width: 100%;
-  height: calc(clamp(44px, 5.5vw, 76px) + 2px);
-  margin: -1px 0;
-  shape-rendering: geometricPrecision;
+  width: calc(100% + 2px);
+  height: calc(clamp(44px, 5.5vw, 76px) + 4px);
+  margin: -2px -1px;
+  transform: translateZ(0);
 }
 .wave-divider-wrap path { fill: var(--bg); stroke: none; }
 
@@ -648,14 +663,14 @@ h2 .period {
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  transition: background-color var(--t-fast) ease, transform var(--t-med) var(--ease), box-shadow var(--t-med) var(--ease);
+  transition: background-color var(--t-fast) ease, transform var(--t-med) var(--ease);
 }
 .hero-secondary-btn:hover,
 .contact-submit-btn:hover,
 .services-contact-btn:hover {
   background: var(--btn-hover-bg);
   transform: translateY(-2px);
-  box-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.4);
+  box-shadow: none;
 }
 .hero-secondary-btn span,
 .contact-submit-btn span,
@@ -1348,7 +1363,7 @@ body.is-dragging-sticker * {
 }
 
 .contact-small-label { display: inline-flex; align-items: center; gap: var(--s-2); color: var(--accent-on-card); }
-.contact-live-dot { width: 8px; height: 8px; border-radius: 50%; background: #3ddc84; box-shadow: 0 0 0 4px rgba(61, 220, 132, 0.18); }
+.contact-live-dot { width: 8px; height: 8px; border-radius: 50%; background: #3ddc84; }
 .contact-info-card h3 { font-size: var(--fs-h3); font-weight: 600; line-height: 1.05; letter-spacing: -0.04em; }
 .contact-info-card h3 span { font-family: var(--font-display); font-style: italic; font-weight: 400; color: var(--accent-on-card); }
 .contact-description { color: var(--card-muted); max-width: 40ch; }
@@ -1421,12 +1436,6 @@ body.is-dragging-sticker * {
 }
 #contactForm label.is-prefilled select {
   border-color: var(--accent-on-card);
-  animation: projectPrefill 1.8s var(--ease) 1;
-}
-@keyframes projectPrefill {
-  0%   { box-shadow: 0 0 0 0 rgba(255, 201, 40, 0); }
-  20%  { box-shadow: 0 0 0 4px rgba(255, 201, 40, 0.65); }
-  100% { box-shadow: 0 0 0 10px rgba(255, 201, 40, 0); }
 }
 #contactForm input,
 #contactForm select,
@@ -1466,7 +1475,7 @@ body.is-dragging-sticker * {
 .form-note, .form-helper-note { font-size: var(--fs-small); color: var(--card-muted); text-align: center; min-height: 1.5em; overflow-wrap: anywhere; }
 
 /* ==========================================================================
-   12  FOOTER  (white in light mode, black in dark mode — via --footer-* tokens)
+   12  FOOTER  (white in light mode, black in dark mode, via --footer-* tokens)
    ========================================================================== */
 .section-footer {
   padding: var(--s-6) var(--gutter) var(--s-4);
@@ -1496,7 +1505,7 @@ body.is-dragging-sticker * {
   align-items: center;
   gap: var(--s-2);
   align-self: flex-start;
-  padding: 5px 12px;
+  padding: 6px 12px;
   border: 1px solid var(--footer-accent-line);
   border-radius: 999px;
   font-family: var(--font-mono);
@@ -1505,16 +1514,26 @@ body.is-dragging-sticker * {
   letter-spacing: 0.1em;
   color: var(--footer-accent);
 }
-.footer-mission-text { max-width: 42ch; font-size: var(--fs-small); line-height: 1.55; color: var(--footer-muted); }
+.footer-action-badge::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  flex: none;
+  background: var(--footer-accent);
+  border-radius: 1px;
+  transform: rotate(45deg);
+}
+.footer-mission-text { max-width: 42ch; font-size: 0.875rem; line-height: 1.55; color: var(--footer-muted); }
 
 /* Bold, high-contrast section subheadings (NAVIGATE, CONNECT, FOLLOW US) */
 .footer-col-title,
 .footer-social-label {
-  margin: 0;
+  margin: 0 0 2px;
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 700;
   letter-spacing: 0.14em;
+  line-height: 1.3;
   text-transform: uppercase;
   color: var(--footer-text);
 }
@@ -1523,54 +1542,62 @@ body.is-dragging-sticker * {
 .footer-nav-link {
   display: inline-flex;
   align-items: center;
-  gap: var(--s-2);
-  min-height: 32px;
+  gap: 10px;
+  min-height: 38px;
   padding: 0;
   border: 0;
   background: transparent;
   color: var(--footer-text);
-  font-size: var(--fs-small);
-  font-weight: 500;
-  transition: color var(--t-fast) ease;
-}
-.footer-star { font-size: 0.625rem; color: var(--footer-accent); }
-.footer-nav-link:hover { color: var(--footer-accent); }
-
-.footer-connect-desc { font-size: var(--fs-small); line-height: 1.5; color: var(--footer-muted); max-width: 34ch; }
-.footer-direct-links { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
-.footer-email-cta {
-  align-self: flex-start;
-  color: var(--footer-text);
   font-size: 0.9375rem;
   font-weight: 600;
-  text-decoration: none;
-  border-bottom: 1.5px solid var(--footer-accent);
-  padding-bottom: 2px;
+  line-height: 1.4;
+  transition: color var(--t-fast) ease;
+}
+.footer-nav-link::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--footer-accent);
+}
+.footer-nav-link:hover { color: var(--footer-accent); }
+
+.footer-connect-desc { font-size: 0.875rem; line-height: 1.55; color: var(--footer-muted); max-width: 34ch; }
+.footer-direct-links { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.footer-email-cta,
+.footer-phone-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--footer-text);
+  opacity: 1;
+  text-decoration: underline;
+  text-decoration-color: var(--footer-accent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
   transition: color var(--t-fast) ease;
   overflow-wrap: anywhere;
 }
-.footer-email-cta:hover { color: var(--footer-accent); }
-
-.footer-phone-cta {
-  font-family: var(--font-mono);
-  font-size: var(--fs-small);
-  font-weight: 500;
-  color: var(--footer-text);
-  opacity: 0.85;
-  text-decoration: none;
-  transition: color var(--t-fast) ease, opacity var(--t-fast) ease;
-}
+.footer-email-cta span,
 .footer-phone-cta span { display: inline-block; transition: transform var(--t-med) var(--ease); }
-.footer-phone-cta:hover { color: var(--footer-accent); opacity: 1; }
+.footer-email-cta:hover,
+.footer-phone-cta:hover { color: var(--footer-accent); }
+.footer-email-cta:hover span,
 .footer-phone-cta:hover span { transform: translate(3px, -3px); }
 
-.footer-social-wrapper { display: flex; flex-direction: column; gap: var(--s-2); margin-top: 2px; }
-.footer-social-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+.footer-social-wrapper { display: flex; flex-direction: column; gap: var(--s-2); margin-top: 4px; }
+.footer-social-grid { display: flex; flex-wrap: wrap; gap: 10px; }
 .footer-social-icon {
   display: inline-grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
   border: 1px solid var(--footer-line-strong);
   border-radius: 50%;
   color: var(--footer-text);
@@ -1583,14 +1610,15 @@ body.is-dragging-sticker * {
   transform: translateY(-2px);
 }
 
-/* Solid Brand Yellow Back-to-Top Pill (Always Prominent) */
+/* Flat Crisp Brand Yellow Back-to-Top Pill (No Glow or Halo) */
 .footer-back-to-top {
-  align-self: flex-start;
+  margin-left: auto;
+  align-self: center;
   display: inline-flex;
   align-items: center;
   gap: var(--s-2);
-  min-height: 38px;
-  padding: 0 var(--s-4);
+  min-height: 42px;
+  padding: 0 18px;
   border: 1px solid #141416;
   border-radius: 999px;
   background: var(--yellow);
@@ -1599,13 +1627,13 @@ body.is-dragging-sticker * {
   font-size: 0.6875rem;
   font-weight: 700;
   letter-spacing: 0.12em;
-  box-shadow: 0 6px 16px -6px rgba(255, 201, 40, 0.55);
-  transition: background-color var(--t-fast) ease, transform var(--t-fast) ease, box-shadow var(--t-fast) ease;
+  box-shadow: none;
+  transition: background-color var(--t-fast) ease, transform var(--t-fast) ease;
 }
 .footer-back-to-top:hover {
   background: #ffd75c;
-  transform: translateY(-2px);
-  box-shadow: 0 10px 22px -6px rgba(255, 201, 40, 0.75);
+  transform: translateY(-1px);
+  box-shadow: none;
 }
 .footer-back-to-top .btt-arrow {
   display: inline-grid;
@@ -1630,12 +1658,12 @@ body.is-dragging-sticker * {
 }
 .highlight-motto { color: var(--footer-accent); }
 
-.footer-bottom-bar { margin-top: var(--s-5); padding-top: var(--s-4); border-top: 1px solid var(--footer-line); }
+.footer-bottom-bar { margin-top: var(--s-5); padding-top: var(--s-4); border-top: 1px solid var(--footer-line); overflow-x: clip; }
 .footer-bottom-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3); }
 .footer-legal-links { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-3); }
-.footer-legal-links a { color: var(--footer-muted); text-decoration: none; transition: color var(--t-fast) ease; }
-.footer-legal-links a:hover { color: var(--footer-accent); text-decoration: underline; text-underline-offset: 3px; }
-@media (max-width: 640px) { .footer-bottom-row { justify-content: flex-start; } }
+.footer-legal-links a { font-size: 0.8125rem; font-weight: 500; color: var(--footer-text); opacity: 0.9; text-decoration: none; transition: color var(--t-fast) ease, opacity var(--t-fast) ease; }
+.footer-legal-links a:hover { color: var(--footer-accent); opacity: 1; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 640px) { .footer-bottom-row { justify-content: space-between; } }
 
 
 /* ==========================================================================
@@ -1655,9 +1683,9 @@ body.is-dragging-sticker * {
   outline: none;
   -webkit-tap-highlight-color: transparent;
   user-select: none;
-  transition: transform var(--t-med) var(--ease), box-shadow var(--t-med) var(--ease), border-color var(--t-fast) ease;
+  transition: transform var(--t-med) var(--ease), border-color var(--t-fast) ease;
 }
-.cs-next-trigger:hover { transform: translateY(-2px); box-shadow: 0 16px 32px -14px rgba(0, 0, 0, 0.5); border-color: rgba(255, 201, 40, 0.7); }
+.cs-next-trigger:hover { transform: translateY(-2px); box-shadow: none; border-color: rgba(255, 201, 40, 0.7); }
 .cs-next-trigger:focus-visible { outline: 2px solid var(--yellow); outline-offset: 3px; }
 .btn-pulse-ring { display: none; }
 .btn-inner { position: relative; display: flex; align-items: center; gap: var(--s-3); font-family: var(--font-mono); font-size: var(--fs-label); font-weight: 500; letter-spacing: 0.1em; white-space: nowrap; }
@@ -1724,6 +1752,93 @@ body.is-dragging-sticker * {
     letter-spacing: 0.05em;
   }
   .nav-item::after { left: 12px; right: 12px; bottom: 9px; background: var(--yellow); }
+}
+
+/* Tablet and smaller desktop: lock horizontal overflow and wrap hero bottom strip */
+@media (max-width: 1024px) {
+  html, body, main, section, .hero {
+    overflow-x: clip;
+  }
+  .hero-inner.marketplace-hero {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+  .hero-footer {
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: var(--s-3) var(--s-5);
+    width: 100%;
+    max-width: 100%;
+  }
+  .marketplace-proof {
+    justify-content: center;
+    text-align: center;
+    gap: var(--s-2) var(--s-4);
+  }
+  .hero-social-grid {
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: var(--s-1);
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 768px) {
+  html, body, main, section, .hero {
+    overflow-x: clip;
+  }
+  .header-nav {
+    justify-content: space-between;
+    padding: 0 max(8px, env(safe-area-inset-left, 0px)) env(safe-area-inset-bottom, 0px) max(8px, env(safe-area-inset-right, 0px));
+    -webkit-mask-image: none;
+            mask-image: none;
+  }
+  .nav-item {
+    flex: 1 0 auto;
+    padding: 0 7px;
+    font-size: 0.625rem;
+    letter-spacing: 0.04em;
+    text-align: center;
+  }
+  .nav-item::after { left: 7px; right: 7px; }
+  .hero-footer {
+    flex-direction: column-reverse;
+    align-items: center;
+    text-align: center;
+    gap: var(--s-3);
+  }
+  .marketplace-proof {
+    justify-content: center;
+    gap: 6px var(--s-3);
+  }
+  .marketplace-proof i { display: none; }
+  .hero-social-grid {
+    margin-left: 0;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .section-footer {
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-bottom: calc(var(--s-6) + env(safe-area-inset-bottom, 0px));
+  }
+  .footer-bottom-row {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: var(--s-4);
+  }
+  .footer-legal-links {
+    align-self: flex-start;
+  }
+  .footer-back-to-top {
+    align-self: flex-end;
+    margin-left: auto;
+    min-height: 44px;
+    padding: 0 18px;
+  }
 }
 
 /* Tablet */
@@ -1800,10 +1915,10 @@ body.is-dragging-sticker * {
   .hero-mantra { font-size: 0.6875rem; letter-spacing: 0.16em; }
   .market-caption { font-size: 0.5625rem; letter-spacing: 0.03em; max-width: 12ch; }
   .market-art { border-radius: 9px; }
-  .hero-footer { flex-direction: column-reverse; align-items: flex-start; gap: var(--s-3); }
-  .marketplace-proof { gap: var(--s-2) var(--s-4); }
+  .hero-footer { flex-direction: column-reverse; align-items: center; text-align: center; gap: var(--s-3); }
+  .marketplace-proof { justify-content: center; gap: 6px var(--s-3); }
   .marketplace-proof i { display: none; }
-  .hero-social-grid { margin-left: -12px; }
+  .hero-social-grid { margin-left: 0; justify-content: center; flex-wrap: wrap; gap: 4px; }
 
   .pillar-item { grid-template-columns: 40px minmax(0, 1fr); }
   .comparison-row { grid-template-columns: 1fr; }
@@ -1819,28 +1934,30 @@ body.is-dragging-sticker * {
   .section-next-wrap { justify-content: stretch; }
   .cs-next-trigger { width: 100%; justify-content: center; }
 
-  /* Compact footer: everything stays, spacing + sizes shrink so it fits roughly one screen */
-  .section-footer { padding: var(--s-5) var(--gutter) var(--s-4); }
-  .footer-main-grid { grid-template-columns: 1fr; gap: var(--s-4); }
+  /* Compact footer: clean hierarchy, single-column nav, Back to Top above legal row */
+  .section-footer { padding-top: var(--s-6); }
+  .footer-main-grid { grid-template-columns: 1fr; gap: var(--s-5); }
   .footer-brand-col { grid-column: auto; }
   .footer-col { gap: var(--s-2); }
   .footer-cs-badge img { width: 34px; height: 34px; }
-  .footer-brand-title { font-size: 0.9375rem; }
+  .footer-brand-title { font-size: 1rem; }
   .footer-brand-sub,
   .footer-brand-copyright,
+  .footer-bottom-bar { font-size: 0.6875rem; letter-spacing: 0.1em; }
   .footer-col-title,
-  .footer-social-label,
-  .footer-bottom-bar { font-size: 0.625rem; letter-spacing: 0.1em; }
-  .footer-action-badge { padding: 4px 10px; font-size: 0.625rem; }
+  .footer-social-label { font-size: 0.8125rem; letter-spacing: 0.14em; margin-bottom: 4px; }
+  .footer-action-badge { padding: 5px 11px; font-size: 0.625rem; }
   .footer-mission-text,
-  .footer-connect-desc { font-size: 0.8125rem; line-height: 1.45; }
-  .footer-link-list { flex-direction: row; flex-wrap: wrap; gap: 0 var(--s-4); }
-  .footer-nav-link { min-height: 32px; font-size: 0.8125rem; }
-  .footer-email-cta { font-size: 0.875rem; }
-  .footer-social-wrapper { gap: var(--s-1); }
-  .footer-social-icon { width: 36px; height: 36px; }
-  .footer-back-to-top { min-height: 32px; }
-  .footer-bottom-bar { margin-top: var(--s-3); padding-top: var(--s-3); }
+  .footer-connect-desc { font-size: 0.875rem; line-height: 1.5; }
+  .footer-link-list { display: flex; flex-direction: column; gap: 2px; }
+  .footer-nav-link { min-height: 40px; font-size: 0.9375rem; line-height: 1.4; }
+  .footer-email-cta,
+  .footer-phone-cta { font-size: 0.9375rem; line-height: 1.45; }
+  .footer-social-wrapper { gap: var(--s-2); }
+  .footer-social-grid { gap: 10px; }
+  .footer-social-icon { width: 42px; height: 42px; }
+  .footer-back-to-top { min-height: 44px; }
+  .footer-bottom-bar { margin-top: var(--s-5); padding-top: var(--s-4); }
 }
 
 /* ==========================================================================
@@ -1900,25 +2017,36 @@ body.is-dragging-sticker * {
 
 
 /* ==========================================================================
-   REQUESTED UPDATES — project feature panels, back navigation and contact
+   REQUESTED UPDATES - project feature panels, back navigation and contact
    ========================================================================== */
 .section-back-trigger:focus-visible,
 .project-feature-link:focus-visible,
-.contact-method-option:focus-within {
+.contact-method-option:has(input:focus-visible) {
   outline: 2px solid var(--yellow);
-  outline-offset: 4px;
+  outline-offset: 3px;
+}
+.work-showcase-wrapper {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
 }
 .projects-showcase-list {
   display: flex;
   flex-direction: column;
   gap: clamp(22px, 3vw, 42px);
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
 }
 .project-feature {
   display: grid;
   grid-template-columns: minmax(0, 1.25fr) minmax(260px, .75fr);
   align-items: center;
   gap: clamp(26px, 5vw, 76px);
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   min-height: min(68vh, 650px);
   padding: clamp(24px, 4vw, 58px);
   border: 1px solid var(--card-line);
@@ -1932,6 +2060,8 @@ body.is-dragging-sticker * {
   grid-template-columns: minmax(260px, .75fr) minmax(0, 1.25fr);
 }
 .project-feature-media {
+  width: 100%;
+  max-width: 100%;
   min-width: 0;
   overflow: hidden;
   border-radius: var(--radius-m);
@@ -1942,13 +2072,21 @@ body.is-dragging-sticker * {
 .project-feature-media img {
   display: block;
   width: 100%;
+  max-width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: top center;
   transition: transform 700ms var(--ease);
 }
 .project-feature:hover .project-feature-media img { transform: scale(1.025); }
-.project-feature-copy { display: flex; flex-direction: column; align-items: flex-start; }
+.project-feature-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
 .project-feature-copy h4 {
   margin: 0 0 16px;
   color: var(--card-text);
@@ -1987,22 +2125,24 @@ body.is-dragging-sticker * {
 }
 .project-feature-link:hover { transform: translateY(-3px); background: transparent; color: var(--card-text); }
 .contact-method-fieldset {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: stretch;
-  gap: 12px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+  max-width: 380px;
   margin: 4px 0 20px;
   padding: 0;
   border: 0;
 }
 .contact-method-fieldset legend {
+  grid-column: 1 / -1;
   width: 100%;
   margin-bottom: 10px;
   color: var(--card-muted);
   font: 600 .68rem var(--font-mono);
   letter-spacing: .08em;
 }
-@media (max-width: 760px) {
+@media (max-width: 768px) {
   .section-back-trigger {
     top: calc(var(--header-h) + 8px);
     left: 16px;
@@ -2010,17 +2150,39 @@ body.is-dragging-sticker * {
     padding: 7px 11px;
     font-size: .62rem;
   }
-  .project-feature {
+  .project-feature,
+  .project-feature:nth-child(even) {
     grid-template-columns: minmax(0, 1fr);
     gap: 22px;
     min-height: 0;
+    width: 100%;
+    max-width: 100%;
     padding: clamp(16px, 4vw, 24px);
   }
   .project-feature:nth-child(even) .project-feature-media { order: 0; }
-  .project-feature-media { aspect-ratio: 16 / 10; }
-  .project-feature-copy h4 { font-size: clamp(1.8rem, 8vw, 2.7rem); }
-  .project-feature-copy p { font-size: .95rem; }
-  .project-feature-meta { margin-bottom: 20px; }
+  .project-feature-media {
+    width: 100%;
+    max-width: 100%;
+    aspect-ratio: 16 / 10;
+  }
+  .project-feature-media img {
+    width: 100%;
+    max-width: 100%;
+    height: 100%;
+  }
+  .project-feature-copy h4 {
+    font-size: clamp(1.75rem, 7.5vw, 2.5rem);
+    max-width: 100%;
+    overflow-wrap: break-word;
+  }
+  .project-feature-copy p {
+    font-size: .95rem;
+    max-width: 100%;
+  }
+  .project-feature-meta {
+    margin-bottom: 20px;
+    max-width: 100%;
+  }
 }
 
 
@@ -2070,20 +2232,24 @@ body.is-dragging-sticker * {
   margin-inline: auto;
 }
 
-/* Matching Email / WhatsApp contact method cards */
+/* Compact hero-style pill Email and WhatsApp contact method controls */
 .contact-method-option {
   position: relative;
   display: block;
-  flex: 0 0 112px;
-  width: 112px;
-  min-height: 112px;
+  width: 100%;
+  min-height: 44px;
   padding: 0;
   border: 1px solid var(--card-line);
-  border-radius: 22px;
-  background: transparent;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--card-text) 4%, transparent);
   color: var(--card-text);
   overflow: hidden;
   text-align: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: border-color var(--t-fast) ease, background-color var(--t-fast) ease, color var(--t-fast) ease;
 }
 .contact-method-option input {
   position: absolute;
@@ -2096,40 +2262,51 @@ body.is-dragging-sticker * {
 .contact-method-card {
   display: flex;
   width: 100%;
-  min-height: 112px;
-  flex-direction: column;
+  min-height: 44px;
+  flex-direction: row;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  padding: 14px 10px;
+  gap: 8px;
+  padding: 8px 16px;
   border-radius: inherit;
-  transition: background-color var(--t-fast), border-color var(--t-fast), color var(--t-fast);
+  transition: background-color var(--t-fast) ease, color var(--t-fast) ease;
 }
 .contact-method-icon {
   display: block;
-  width: 30px;
-  height: 30px;
+  width: 18px;
+  height: 18px;
   flex: none;
 }
 .contact-method-label {
   font-family: var(--font-mono);
-  font-size: .68rem;
-  letter-spacing: .08em;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
   line-height: 1.2;
 }
-.contact-method-option:has(input:checked) {
-  border-color: var(--yellow);
-  background: color-mix(in srgb, var(--yellow) 14%, transparent);
-  box-shadow: inset 0 0 0 1px var(--yellow);
+@media (hover: hover) and (pointer: fine) {
+  .contact-method-option:hover {
+    border-color: var(--yellow);
+    color: var(--card-text);
+  }
 }
-.contact-method-option:has(input:checked) .contact-method-card { color: var(--card-text); }
-.contact-method-option:has(input:checked) .contact-method-icon { color: var(--yellow-deep); }
-.contact-method-option:focus-within {
-  outline: 2px solid var(--yellow);
-  outline-offset: 4px;
+.contact-method-option.is-active,
+.contact-method-option:has(input:checked),
+:root[data-theme="dark"] .contact-method-option.is-active,
+:root[data-theme="dark"] .contact-method-option:has(input:checked) {
+  border-color: var(--yellow);
+  background: var(--yellow);
+  color: #111111;
+  box-shadow: none;
+}
+.contact-method-option.is-active .contact-method-card,
+.contact-method-option:has(input:checked) .contact-method-card,
+.contact-method-option.is-active .contact-method-icon,
+.contact-method-option:has(input:checked) .contact-method-icon {
+  color: #111111;
 }
 @media (max-width: 480px) {
-  .contact-method-option { flex-basis: 104px; width: 104px; min-height: 104px; }
-  .contact-method-card { min-height: 104px; }
+  .contact-method-fieldset { max-width: 100%; }
+  .contact-method-card { padding: 8px 12px; gap: 6px; }
   .contact-brand-logo-wrap { min-height: 130px; }
 }

@@ -888,7 +888,7 @@
   });
 
   // ==========================================
-  // 9b. CONTACT FORM — email / WhatsApp hand-off
+  // 9b. CONTACT FORM - email / WhatsApp hand-off
   const WHATSAPP_NUMBER = '918838566183';
 
   (function initContactForm() {
@@ -993,7 +993,7 @@
       }
       const details = formDetails();
       if (method === 'email') {
-        const subject = 'New Project Enquiry — Code Sketcherz';
+        const subject = 'New Project Enquiry - Code Sketcherz';
         const mailto = 'mailto:codesketcherz26@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(details);
         window.location.href = mailto;
         if (formNote) formNote.textContent = 'Your email app is opening with the enquiry prefilled. Please review and send it there.';
@@ -1016,6 +1016,21 @@
         whatsappLink.setAttribute('href', 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + text);
       });
     }
+
+    const methodInputs = Array.from(contactForm.querySelectorAll('input[name="contactMethod"]'));
+    function syncMethodPills() {
+      methodInputs.forEach(input => {
+        const option = input.closest('.contact-method-option');
+        if (!option) return;
+        const active = input.checked;
+        option.classList.toggle('is-active', active);
+        option.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+    }
+    methodInputs.forEach(input => {
+      input.addEventListener('change', syncMethodPills);
+    });
+    syncMethodPills();
 
     syncOtherField();
   })();
