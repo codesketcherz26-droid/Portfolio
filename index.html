@@ -127,7 +127,7 @@
 <div class="marketplace-center">
 <p class="hero-mantra">THINK. <span>EXPLORE.</span> BUILD.</p>
 <h1>Ideas deserve to <br/>become <span>extraordinary</span></h1>
-<p class="hero-description">We are a digital studio crafting modern websites, memorable brand identities, and practical software tools, turning your business vision into a strong online presence.</p>
+<p class="hero-description">We craft modern websites, standout brand identities, and practical business software.</p>
 <div class="hero-actions">
 <button aria-label="Explore Code Sketcherz" class="hero-secondary-btn marketplace-work-btn" type="button">EXPLORE <span>↗</span></button>
 <!-- Business phone number used by the Call Us button (placeholder number) -->
@@ -138,6 +138,32 @@
 </svg>
 <span>CALL US</span>
 </a>
+</div>
+</div>
+
+<div aria-label="Project drop pocket: drag service stickers here to collect them" class="hero-project-folder" id="heroProjectFolder">
+<svg aria-hidden="true" class="hero-pocket-back-svg" preserveaspectratio="none" viewbox="0 0 264 196">
+<path class="hero-pocket-back-path" d="M18 1 H88 C98 1 104 6 112 15 L120 23 H246 C255.4 23 263 30.6 263 40 V178 C263 187.4 255.4 195 246 195 H18 C8.6 195 1 187.4 1 178 V18 C1 8.6 8.6 1 18 1 Z"></path>
+</svg>
+<span aria-label="Selected services count" class="hero-folder-count" hidden="" id="heroFolderCount">0</span>
+<div aria-live="polite" class="hero-folder-stack" hidden="" id="heroFolderStack"></div>
+<div class="hero-pocket-front">
+<button aria-label="Open contact form" class="hero-pocket-empty" id="heroPocketEmpty" type="button">
+<span aria-hidden="true" class="hero-folder-svg-wrap">
+<svg fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 24 24" width="22">
+<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+</svg>
+</span>
+<span class="hero-folder-title" id="heroFolderTitle">Drop stickers here</span>
+<span class="hero-folder-hint" id="heroFolderHint">Build your project bundle</span>
+</button>
+<div class="hero-pocket-filled" hidden="" id="heroPocketFilled">
+<span class="hero-pocket-status" id="heroPocketStatus">1 service ready</span>
+<button class="hero-folder-cta" id="heroFolderCta" type="button">
+<span>Open in Contact</span>
+<span aria-hidden="true" class="hero-folder-cta-arrow">↗</span>
+</button>
+</div>
 </div>
 </div>
 
@@ -1193,6 +1219,10 @@
                                 </p>
 </div>
 <form id="contactForm" novalidate="">
+<div class="contact-attached-services" hidden="" id="contactAttachedServices">
+<span class="contact-attached-label">SELECTED SERVICES FROM HERO FOLDER</span>
+<div aria-live="polite" class="contact-attached-chips" id="contactAttachedChips"></div>
+</div>
 <div class="contact-input-row">
 <label>
                                         YOUR NAME
