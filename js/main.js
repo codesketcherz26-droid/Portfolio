@@ -1598,6 +1598,56 @@
     let topZ = 1000;
     const stickerStates = [];
 
+    function getHeroDragBounds(cardEl, parentRect) {
+      const heroEl = document.getElementById('hero') || cardEl.offsetParent || document.body;
+      const heroInnerEl = heroEl.querySelector('.hero-inner') || heroEl;
+      const heroRect = heroEl.getBoundingClientRect();
+      const innerRect = heroInnerEl.getBoundingClientRect();
+      const cardW = cardEl.offsetWidth || 80;
+      const cardH = cardEl.offsetHeight || 88;
+      const halfW = cardW * 0.5;
+      const halfH = cardH * 0.5;
+      const pad = 6;
+      const winW = window.innerWidth || heroRect.right;
+      const winH = window.innerHeight || heroRect.bottom;
+
+      const viewLeft = Math.max(heroRect.left, innerRect.left, 0);
+      const viewRight = Math.min(heroRect.right, innerRect.right, winW);
+      const rawTop = Math.max(heroRect.top, innerRect.top, 0);
+
+      const headerH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 0;
+      const headerSafeTop = heroRect.top + headerH;
+
+      const footerEl = heroEl.querySelector('.hero-footer');
+      const footerTop = footerEl ? footerEl.getBoundingClientRect().top : heroRect.bottom;
+      const safeBottom = Math.min(heroRect.bottom, footerTop > heroRect.top ? footerTop : heroRect.bottom, winH);
+      const viewTop = headerSafeTop + cardH + pad * 2 < safeBottom ? Math.max(rawTop, headerSafeTop) : rawTop;
+
+      const minCenterX = viewLeft + halfW + pad;
+      const maxCenterX = viewRight - halfW - pad;
+      const minCenterY = viewTop + halfH + pad;
+      const maxCenterY = safeBottom - halfH - pad;
+
+      const minLeft = (maxCenterX >= minCenterX ? minCenterX : (viewLeft + viewRight) * 0.5) - parentRect.left - halfW;
+      const maxLeft = (maxCenterX >= minCenterX ? maxCenterX : (viewLeft + viewRight) * 0.5) - parentRect.left - halfW;
+      const minTop = (maxCenterY >= minCenterY ? minCenterY : (viewTop + safeBottom) * 0.5) - parentRect.top - halfH;
+      const maxTop = (maxCenterY >= minCenterY ? maxCenterY : (viewTop + safeBottom) * 0.5) - parentRect.top - halfH;
+
+      return { viewLeft, viewRight, viewTop, safeBottom, minLeft, maxLeft, minTop, maxTop, halfW, halfH };
+    }
+
+    function clampStickerCoords(rawLeft, rawTop, cardEl, parentRect) {
+      const b = getHeroDragBounds(cardEl, parentRect);
+      const left = clamp(rawLeft, b.minLeft, b.maxLeft);
+      const top = clamp(rawTop, b.minTop, b.maxTop);
+      return {
+        left,
+        top,
+        bounds: b,
+        wasClamped: Math.abs(left - rawLeft) > 0.5 || Math.abs(top - rawTop) > 0.5
+      };
+    }
+
     function isOverHeroFolder(clientX, clientY, state) {
       if (!heroFolderEl) return false;
       const fr = heroFolderEl.getBoundingClientRect();
@@ -1852,8 +1902,18 @@
         state.lift = state.dropStartLift * (1.0 - 0.55 * yProgress);
         state.displayScale = state.dropStartScale + (MID_FALL_SCALE - state.dropStartScale) * yProgress;
 
-        state.card.style.left = (state.dropLeft + swayX).toFixed(2) + 'px';
-        state.card.style.top = state.dropTop + 'px';
+        const settleEase = 1.0 - Math.pow(1.0 - t, 3.0);
+        const startLeft = typeof state.dropStartLeft === 'number' ? state.dropStartLeft : state.dropLeft;
+        const startTop = typeof state.dropStartTop === 'number' ? state.dropStartTop : state.dropTop;
+        const baseLeft = startLeft + (state.dropLeft - startLeft) * settleEase;
+        const baseTop = startTop + (state.dropTop - startTop) * settleEase;
+        const hasBoundsX = typeof state.dropMinLeft === 'number' && typeof state.dropMaxLeft === 'number';
+        const hasBoundsY = typeof state.dropMinTop === 'number' && typeof state.dropMaxTop === 'number';
+        const clampedFallLeft = hasBoundsX ? clamp(baseLeft + swayX, state.dropMinLeft, state.dropMaxLeft) : (baseLeft + swayX);
+        const clampedFallTop = hasBoundsY ? clamp(baseTop, state.dropMinTop, state.dropMaxTop) : baseTop;
+
+        state.card.style.left = clampedFallLeft.toFixed(2) + 'px';
+        state.card.style.top = clampedFallTop.toFixed(2) + 'px';
 
         if (state.fallProgress >= 1) {
           state.falling = false;
@@ -2030,6 +2090,7 @@
       state.pasting = 0;
       state.sheenStrength = 0.26;
       state.card.classList.remove('is-dragging', 'is-settling');
+      state.card.style.touchAction = '';
       state.card.style.opacity = '';
       state.card.style.pointerEvents = '';
       state.inner.style.transform = '';
@@ -2278,6 +2339,7 @@
         card.style.right = '';
         card.style.bottom = '';
         card.style.zIndex = '';
+        card.style.touchAction = '';
         card.style.opacity = '';
         card.style.pointerEvents = '';
         resetTapImmediate(state);
@@ -2358,6 +2420,7 @@
         card.style.zIndex = String(topZ);
         card.classList.remove('is-settling');
         card.classList.add('is-dragging');
+        card.style.touchAction = 'none';
         document.body.classList.add('is-dragging-sticker');
 
         state.peel = 0.12;
@@ -2388,10 +2451,13 @@
         state.targetTiltX = 0;
         state.targetTiltY = 0;
 
-        state.dragStartX = event.clientX;
-        state.dragStartY = event.clientY;
-        state.lastMoveX = event.clientX;
-        state.lastMoveY = event.clientY;
+        const initBounds = getHeroDragBounds(card, parentRect);
+        const initPtrX = clamp(event.clientX, initBounds.viewLeft, initBounds.viewRight);
+        const initPtrY = clamp(event.clientY, initBounds.viewTop, initBounds.safeBottom);
+        state.dragStartX = initPtrX;
+        state.dragStartY = initPtrY;
+        state.lastMoveX = initPtrX;
+        state.lastMoveY = initPtrY;
         state.lastMoveTime = performance.now();
         state.dragDist = 0;
 
@@ -2427,6 +2493,7 @@
         if (event.pointerType === 'mouse' && event.button !== 0) return;
         if (card.dataset.collected === 'true') return;
         event.preventDefault();
+        card.style.touchAction = 'none';
 
         // Lock current position into pixel left/top and disable floating animation permanently
         let floatY = 0;
@@ -2451,21 +2518,26 @@
 
         const parentEl = card.offsetParent || card.parentElement || document.body;
         const parentRect = parentEl.getBoundingClientRect();
-        card.style.left = (event.clientX - parentRect.left - state.grabOffsetX) + 'px';
-        card.style.top = (event.clientY - parentRect.top - state.grabOffsetY) + 'px';
+        const rawLeft = event.clientX - parentRect.left - state.grabOffsetX;
+        const rawTop = event.clientY - parentRect.top - state.grabOffsetY;
+        const clamped = clampStickerCoords(rawLeft, rawTop, card, parentRect);
+        const ptrX = clamp(event.clientX, clamped.bounds.viewLeft, clamped.bounds.viewRight);
+        const ptrY = clamp(event.clientY, clamped.bounds.viewTop, clamped.bounds.safeBottom);
+        card.style.left = clamped.left.toFixed(2) + 'px';
+        card.style.top = clamped.top.toFixed(2) + 'px';
 
-        const moveDx = event.clientX - state.dragStartX;
-        const moveDy = event.clientY - state.dragStartY;
+        const moveDx = ptrX - state.dragStartX;
+        const moveDy = ptrY - state.dragStartY;
         state.dragDist = Math.hypot(moveDx, moveDy);
 
         const now = performance.now();
         const dt = Math.max(4, now - state.lastMoveTime);
         state.lastMoveTime = now;
 
-        const vx = ((event.clientX - state.lastMoveX) / dt) * 16;
-        const vy = ((event.clientY - state.lastMoveY) / dt) * 16;
-        state.lastMoveX = event.clientX;
-        state.lastMoveY = event.clientY;
+        const vx = ((ptrX - state.lastMoveX) / dt) * 16;
+        const vy = ((ptrY - state.lastMoveY) / dt) * 16;
+        state.lastMoveX = ptrX;
+        state.lastMoveY = ptrY;
 
         state.velX = boostVelocity(vx);
         state.velY = boostVelocity(vy);
@@ -2476,13 +2548,24 @@
         state.targetTiltX = clamp(-vy * DRAG_TILT_SENSITIVITY, -maxTilt, maxTilt);
 
         if (heroFolderEl) {
-          heroFolderEl.classList.toggle('is-drag-over', state.dragDist >= 6 && isOverHeroFolder(event.clientX, event.clientY, state));
+          heroFolderEl.classList.toggle('is-drag-over', state.dragDist >= 6 && isOverHeroFolder(ptrX, ptrY, state));
         }
       }
 
       card.addEventListener('pointermove', onPointerMove);
 
       function startDropSequence(releaseDx, releaseDy) {
+        const parentEl = card.offsetParent || card.parentElement || document.body;
+        const parentRect = parentEl.getBoundingClientRect();
+        const b = getHeroDragBounds(card, parentRect);
+        state.dropMinLeft = b.minLeft;
+        state.dropMaxLeft = b.maxLeft;
+        state.dropMinTop = b.minTop;
+        state.dropMaxTop = b.maxTop;
+        if (typeof state.dropStartLeft !== 'number') state.dropStartLeft = state.dropLeft;
+        if (typeof state.dropStartTop !== 'number') state.dropStartTop = state.dropTop;
+        state.dropLeft = clamp(state.dropLeft, b.minLeft, b.maxLeft);
+        state.dropTop = clamp(state.dropTop, b.minTop, b.maxTop);
         state.peeling = false;
         state.falling = true;
         state.fallProgress = 0;
@@ -2525,26 +2608,43 @@
           } catch (e) {}
         }
 
-        // Lock exact drop coordinates before Phase A feather fall and Phase B unroll paste
+        // Lock and clamp drop coordinates strictly inside active #hero bounds
         const hasValidCoords =
           event &&
           typeof event.clientX === 'number' &&
           typeof event.clientY === 'number' &&
           !((event.type === 'pointercancel' || event.type === 'lostpointercapture') && event.clientX === 0 && event.clientY === 0);
-        const dropClientX = hasValidCoords ? event.clientX : state.lastMoveX;
-        const dropClientY = hasValidCoords ? event.clientY : state.lastMoveY;
+        const rawClientX = hasValidCoords ? event.clientX : state.lastMoveX;
+        const rawClientY = hasValidCoords ? event.clientY : state.lastMoveY;
         const parentEl = card.offsetParent || card.parentElement || document.body;
         const parentRect = parentEl.getBoundingClientRect();
 
-        state.dropLeft = dropClientX - parentRect.left - state.grabOffsetX;
-        state.dropTop = dropClientY - parentRect.top - state.grabOffsetY;
-        card.style.left = state.dropLeft + 'px';
-        card.style.top = state.dropTop + 'px';
+        const rawDropLeft = rawClientX - parentRect.left - state.grabOffsetX;
+        const rawDropTop = rawClientY - parentRect.top - state.grabOffsetY;
+        const clampedDrop = clampStickerCoords(rawDropLeft, rawDropTop, card, parentRect);
+        const dropClientX = clamp(rawClientX, clampedDrop.bounds.viewLeft, clampedDrop.bounds.viewRight);
+        const dropClientY = clamp(rawClientY, clampedDrop.bounds.viewTop, clampedDrop.bounds.safeBottom);
+
+        state.dropStartLeft = parseFloat(card.style.left);
+        state.dropStartTop = parseFloat(card.style.top);
+        if (!Number.isFinite(state.dropStartLeft)) state.dropStartLeft = clampedDrop.left;
+        if (!Number.isFinite(state.dropStartTop)) state.dropStartTop = clampedDrop.top;
+        state.dropMinLeft = clampedDrop.bounds.minLeft;
+        state.dropMaxLeft = clampedDrop.bounds.maxLeft;
+        state.dropMinTop = clampedDrop.bounds.minTop;
+        state.dropMaxTop = clampedDrop.bounds.maxTop;
+        state.dropLeft = clampedDrop.left;
+        state.dropTop = clampedDrop.top;
+        state.dropStartLeft = clamp(state.dropStartLeft, clampedDrop.bounds.minLeft, clampedDrop.bounds.maxLeft);
+        state.dropStartTop = clamp(state.dropStartTop, clampedDrop.bounds.minTop, clampedDrop.bounds.maxTop);
+        card.style.left = state.dropLeft.toFixed(2) + 'px';
+        card.style.top = state.dropTop.toFixed(2) + 'px';
         state.dragDist = Math.hypot(dropClientX - state.dragStartX, dropClientY - state.dragStartY);
 
         state.velX = 0;
         state.velY = 0;
         state.rawVx = 0;
+        card.style.touchAction = '';
         card.classList.remove('is-dragging');
         document.body.classList.remove('is-dragging-sticker');
         if (heroFolderEl) heroFolderEl.classList.remove('is-drag-over');
@@ -2646,6 +2746,25 @@
 
     function resizeAllStickers() {
       stickerStates.forEach(state => {
+        if (state.card.classList.contains('is-placed') && state.card.dataset.collected !== 'true' && !state.held) {
+          const parentEl = state.card.offsetParent || state.card.parentElement || document.body;
+          const parentRect = parentEl.getBoundingClientRect();
+          const curLeft = parseFloat(state.card.style.left);
+          const curTop = parseFloat(state.card.style.top);
+          if (Number.isFinite(curLeft) && Number.isFinite(curTop)) {
+            const c = clampStickerCoords(curLeft, curTop, state.card, parentRect);
+            state.dropLeft = c.left;
+            state.dropTop = c.top;
+            state.dropStartLeft = c.left;
+            state.dropStartTop = c.top;
+            state.dropMinLeft = c.bounds.minLeft;
+            state.dropMaxLeft = c.bounds.maxLeft;
+            state.dropMinTop = c.bounds.minTop;
+            state.dropMaxTop = c.bounds.maxTop;
+            state.card.style.left = c.left.toFixed(2) + 'px';
+            state.card.style.top = c.top.toFixed(2) + 'px';
+          }
+        }
         if (resizeSticker(state) && !state.rafId) {
           drawSticker(state);
         }
