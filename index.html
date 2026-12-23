@@ -4,22 +4,28 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
-<title>Code Sketcherz | Web Development, UI/UX, Branding &amp; Software Studio</title>
-<meta content="Code Sketcherz is an independent creative technology studio in Salem, Tamil Nadu building custom websites, UI/UX design, business software, brand identities, and digital marketing for businesses in India and worldwide." name="description"/>
+<title>Code Sketcherz | Web Development, UI/UX &amp; Software in Salem</title>
+<meta content="Code Sketcherz is a Salem, Tamil Nadu studio building custom websites, UI/UX design, business software, and brand identities for businesses across India." name="description"/>
 <meta content="index, follow, max-image-preview:large" name="robots"/>
 <link href="https://codesketcherz.com/" rel="canonical"/>
 <!-- Open Graph / Social Preview -->
 <meta content="website" property="og:type"/>
 <meta content="Code Sketcherz" property="og:site_name"/>
-<meta content="Code Sketcherz | Web Development, Branding &amp; Custom Software Studio" property="og:title"/>
-<meta content="Custom websites, UI/UX design, business software, brand identities, and digital marketing built to help businesses grow online." property="og:description"/>
+<meta content="Code Sketcherz | Web Development, UI/UX &amp; Software in Salem" property="og:title"/>
+<meta content="Code Sketcherz is a Salem, Tamil Nadu studio building custom websites, UI/UX design, business software, and brand identities for businesses across India." property="og:description"/>
 <meta content="https://codesketcherz.com/" property="og:url"/>
 <meta content="https://codesketcherz.com/Images/logo.webp" property="og:image"/>
+<meta content="image/webp" property="og:image:type"/>
+<meta content="500" property="og:image:width"/>
+<meta content="500" property="og:image:height"/>
+<meta content="Code Sketcherz logo" property="og:image:alt"/>
+<!-- Optional wide social cover (1200x630): export to Images/og-cover.png, then replace og:image and twitter:image with https://codesketcherz.com/Images/og-cover.png (type image/png, width 1200, height 630) -->
 <!-- Twitter / X Preview -->
 <meta content="summary_large_image" name="twitter:card"/>
-<meta content="Code Sketcherz | Web Development, Branding &amp; Custom Software Studio" name="twitter:title"/>
-<meta content="Custom websites, UI/UX design, business software, brand identities, and digital marketing built to help businesses grow online." name="twitter:description"/>
+<meta content="Code Sketcherz | Web Development, UI/UX &amp; Software in Salem" name="twitter:title"/>
+<meta content="Code Sketcherz is a Salem, Tamil Nadu studio building custom websites, UI/UX design, business software, and brand identities for businesses across India." name="twitter:description"/>
 <meta content="https://codesketcherz.com/Images/logo.webp" name="twitter:image"/>
+<meta content="Code Sketcherz logo" name="twitter:image:alt"/>
 <meta content="#171717" name="theme-color"/>
 <link href="Images/logo.webp" rel="icon" type="image/webp"/>
 <link href="Images/logo.webp" rel="apple-touch-icon"/>
@@ -46,37 +52,131 @@
             if (themeColor) themeColor.setAttribute('content', theme === 'light' ? '#f7f6f2' : '#171717');
         })();
     </script>
+<!-- TODO: add permanent Facebook Page URL to Organization sameAs in JSON-LD once available -->
 <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "ProfessionalService",
-      "name": "Code Sketcherz",
-      "url": "https://codesketcherz.com/",
-      "logo": "https://codesketcherz.com/Images/logo.webp",
-      "image": "https://codesketcherz.com/Images/logo.webp",
-      "description": "Independent creative technology studio in Salem, Tamil Nadu offering custom websites, UI/UX design, business software, brand identity, and digital marketing.",
-      "email": "codesketcherz26@gmail.com",
-      "telephone": "+91-88385-66183",
-      "address": {
-        "@type": "PostalAddress",
-        "addressLocality": "Salem",
-        "addressRegion": "Tamil Nadu",
-        "addressCountry": "IN"
-      },
-      "areaServed": ["India", "Global"],
-      "sameAs": [
-        "https://www.instagram.com/code_sketcherz_",
-        "https://youtube.com/@codesketcherz",
-        "https://www.linkedin.com/in/code-sketcherz-11259b449",
-        "https://github.com/codesketchers"
-      ],
-      "knowsAbout": [
-        "Custom Website Development",
-        "UI/UX Design",
-        "Custom Business Software",
-        "GST Billing Software",
-        "Logo and Brand Identity Design",
-        "Digital Marketing and Local SEO"
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://codesketcherz.com/#organization",
+          "name": "Code Sketcherz",
+          "alternateName": ["Code Sketcher", "Codesketcherz"],
+          "url": "https://codesketcherz.com/",
+          "logo": {
+            "@type": "ImageObject",
+            "@id": "https://codesketcherz.com/#logo",
+            "url": "https://codesketcherz.com/Images/logo.webp",
+            "contentUrl": "https://codesketcherz.com/Images/logo.webp",
+            "width": 500,
+            "height": 500,
+            "caption": "Code Sketcherz"
+          },
+          "image": {
+            "@id": "https://codesketcherz.com/#logo"
+          },
+          "email": "codesketcherz26@gmail.com",
+          "telephone": "+91-88385-66183",
+          "sameAs": [
+            "https://www.instagram.com/code_sketcherz_",
+            "https://www.linkedin.com/in/code-sketcherz-11259b449",
+            "https://youtube.com/@codesketcherz",
+            "https://github.com/codesketchers"
+          ]
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://codesketcherz.com/#website",
+          "url": "https://codesketcherz.com/",
+          "name": "Code Sketcherz",
+          "inLanguage": "en",
+          "publisher": {
+            "@id": "https://codesketcherz.com/#organization"
+          }
+        },
+        {
+          "@type": "ProfessionalService",
+          "@id": "https://codesketcherz.com/#localbusiness",
+          "name": "Code Sketcherz",
+          "url": "https://codesketcherz.com/",
+          "description": "Independent creative technology studio in Salem, Tamil Nadu offering custom websites, UI/UX design, business software, brand identity, and digital marketing.",
+          "logo": {
+            "@id": "https://codesketcherz.com/#logo"
+          },
+          "image": {
+            "@id": "https://codesketcherz.com/#logo"
+          },
+          "parentOrganization": {
+            "@id": "https://codesketcherz.com/#organization"
+          },
+          "telephone": "+91-88385-66183",
+          "email": "codesketcherz26@gmail.com",
+          "address": {
+            "@type": "PostalAddress",
+            "addressLocality": "Salem",
+            "addressRegion": "Tamil Nadu",
+            "addressCountry": "IN"
+          },
+          "areaServed": ["Salem", "Tamil Nadu", "India"],
+          "knowsAbout": [
+            "Custom Website Development",
+            "UI/UX Design",
+            "Custom Business Software",
+            "GST Billing Software",
+            "Logo and Brand Identity Design",
+            "Digital Marketing and Local SEO"
+          ]
+        },
+        {
+          "@type": "BreadcrumbList",
+          "@id": "https://codesketcherz.com/#breadcrumb",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Home",
+              "item": "https://codesketcherz.com/"
+            }
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "@id": "https://codesketcherz.com/#faq",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "How do you actually build a site at Code Sketcherz?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "You talk straight with the people building it. We plan the pages, design the screens, write clean code, and ship a site you own."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Do you only take clients from Salem?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "No, Salem is home base, and we work with shops, cafes, clinics, and founders across Tamil Nadu, India, and beyond."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How long does a normal website take?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "A clean business or portfolio site usually takes a couple of weeks once content is ready. Custom billing or web apps take longer based on scope."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How do we start or ask for a quote?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Drop your service stickers into the folder, open the contact form, or call +91 88385 66183."
+              }
+            }
+          ]
+        }
       ]
     }
     </script>
@@ -127,7 +227,7 @@
 <div class="marketplace-center">
 <p class="hero-mantra">THINK. <span>EXPLORE.</span> BUILD.</p>
 <h1>Ideas deserve to <br/>become <span>extraordinary</span></h1>
-<p class="hero-description">We are a digital studio crafting modern websites, memorable brand identities, and practical software tools, turning your business vision into a strong online presence.</p>
+<p class="hero-description">We craft modern websites, standout brand identities, and practical business software.</p>
 <div class="hero-actions">
 <button aria-label="Explore Code Sketcherz" class="hero-secondary-btn marketplace-work-btn" type="button">EXPLORE <span>↗</span></button>
 <!-- Business phone number used by the Call Us button (placeholder number) -->
@@ -141,11 +241,39 @@
 </div>
 </div>
 
+<div aria-label="Project drop pocket: drag service stickers here to collect them" class="hero-project-folder" id="heroProjectFolder">
+<svg aria-hidden="true" class="hero-pocket-back-svg" preserveaspectratio="none" viewbox="0 0 264 196">
+<path class="hero-pocket-back-path" d="M18 1 H88 C98 1 104 6 112 15 L120 23 H246 C255.4 23 263 30.6 263 40 V178 C263 187.4 255.4 195 246 195 H18 C8.6 195 1 187.4 1 178 V18 C1 8.6 8.6 1 18 1 Z"></path>
+</svg>
+<div aria-live="polite" class="hero-folder-stack" hidden="" id="heroFolderStack"></div>
+<div class="hero-pocket-front">
+<button aria-label="Open contact form" class="hero-pocket-empty" id="heroPocketEmpty" type="button">
+<span aria-hidden="true" class="hero-folder-svg-wrap">
+<svg fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 24 24" width="22">
+<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+</svg>
+</span>
+<span class="hero-folder-title" id="heroFolderTitle">Drop stickers here</span>
+<span class="hero-folder-hint" id="heroFolderHint">Build your project bundle</span>
+</button>
+<div class="hero-pocket-filled" hidden="" id="heroPocketFilled">
+<div class="hero-pocket-meta">
+<span aria-label="Selected services count" class="hero-folder-count" hidden="" id="heroFolderCount">0</span>
+<span class="hero-pocket-status" id="heroPocketStatus">service collected</span>
+</div>
+<button class="hero-folder-cta" id="heroFolderCta" type="button">
+<span>Open in Contact</span>
+<span aria-hidden="true" class="hero-folder-cta-arrow">↗</span>
+</button>
+</div>
+</div>
+</div>
+
 <div aria-label="Creative services showcase" class="marketplace-collage">
 
     <!-- 01. Web Development -->
     <button aria-label="Web Development"
-        class="market-card card-web" data-project="Custom Websites" data-section="services" type="button">
+        class="market-card card-web" data-project="Custom Websites" type="button">
         <span class="market-art">
             <img src="Images/services/web-development.webp"
                  alt="Web Development">
@@ -155,7 +283,7 @@
 
     <!-- 02. UI / UX Design -->
     <button aria-label="UI and UX Design"
-        class="market-card card-ux" data-project="UI/UX Design" data-section="services" type="button">
+        class="market-card card-ux" data-project="UI/UX Design" type="button">
         <span class="market-art">
             <img src="Images/services/ui-ux-design.webp"
                  alt="UI / UX Design">
@@ -165,7 +293,7 @@
 
     <!-- 03. Software Solutions -->
     <button aria-label="Software Solutions"
-        class="market-card card-software" data-project="Business Software" data-section="services" type="button">
+        class="market-card card-software" data-project="Business Software" type="button">
         <span class="market-art">
             <img src="Images/services/software-solutions.webp"
                  alt="Software Solutions">
@@ -175,7 +303,7 @@
 
     <!-- 04. Brand Identity -->
     <button aria-label="Brand Identity"
-        class="market-card card-brand" data-project="Brand &amp; Visual Design" data-section="services" type="button">
+        class="market-card card-brand" data-project="Brand &amp; Visual Design" type="button">
         <span class="market-art">
             <img src="Images/services/brand-identity.webp"
                  alt="Brand Identity">
@@ -185,7 +313,7 @@
 
     <!-- 05. Digital Marketing -->
     <button aria-label="Digital Marketing"
-        class="market-card card-marketing" data-project="Digital Marketing" data-section="services" type="button">
+        class="market-card card-marketing" data-project="Digital Marketing" type="button">
         <span class="market-art">
             <img src="Images/services/digital-marketing.webp"
                  alt="Digital Marketing">
@@ -195,7 +323,7 @@
 
     <!-- 06. Creative Consulting -->
     <button aria-label="Creative Consulting"
-        class="market-card card-consulting" data-project="Other" data-section="services" type="button">
+        class="market-card card-consulting" data-project="Other" type="button">
         <span class="market-art">
             <img src="Images/services/creative-consulting.webp"
                  alt="Creative Consulting">
@@ -212,7 +340,7 @@
 </div>
 <div class="hero-social-grid">
 <!-- Instagram -->
-<a aria-label="Instagram" class="hero-social-icon" href="https://www.instagram.com/code_sketcherz_?exln=ajBhZGI0NzRoY2xs" rel="noopener noreferrer" target="_blank">
+<a aria-label="Instagram" class="hero-social-icon" href="https://www.instagram.com/code_sketcherz_" rel="noopener noreferrer" target="_blank">
 <svg fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="17">
 <rect height="20" rx="5" width="20" x="2" y="2"></rect>
 <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
@@ -220,13 +348,13 @@
 </svg>
 </a>
 <!-- YouTube -->
-<a aria-label="YouTube" class="hero-social-icon" href="https://youtube.com/@codesketcherz?si=xX7CifYzbrCI3W1s" rel="noopener noreferrer" target="_blank">
+<a aria-label="YouTube" class="hero-social-icon" href="https://youtube.com/@codesketcherz" rel="noopener noreferrer" target="_blank">
 <svg fill="currentColor" height="18" viewbox="0 0 24 24" width="18">
 <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"></path>
 </svg>
 </a>
 <!-- LinkedIn -->
-<a aria-label="LinkedIn" class="hero-social-icon" href="https://www.linkedin.com/in/code-sketcherz-11259b449?utm_source=share_via&amp;utm_content=profile&amp;utm_medium=member_android" rel="noopener noreferrer" target="_blank">
+<a aria-label="LinkedIn" class="hero-social-icon" href="https://www.linkedin.com/in/code-sketcherz-11259b449" rel="noopener noreferrer" target="_blank">
 <svg fill="currentColor" height="17" viewbox="0 0 24 24" width="17">
 <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"></path>
 </svg>
@@ -262,7 +390,7 @@
 <div class="section-main">
 <p class="eyebrow">INDEPENDENT CREATIVE TECHNOLOGY</p>
 <h2>Small studio<br/><span class="highlight">Big picture</span></h2>
-<p class="section-desc">We blend <strong>clean design</strong>, <strong>modern code</strong>, and <strong>practical strategy</strong> to build digital products that help your business grow with confidence.</p>
+<p class="section-desc">From <strong>Salem, Tamil Nadu</strong>, we deliver <strong>web development, UI/UX design, custom software, and branding</strong> that help businesses grow online.</p>
 </div>
 </div>
 <div aria-hidden="true" class="wave-divider-wrap">
@@ -277,21 +405,21 @@
 <div class="pillar-item">
 <b>01</b>
 <div>
-<h4>Direct Builder Access</h4>
+<h3>Direct Builder Access</h3>
 <p>No middlemen or account managers. You talk directly with the designers and developers building your project.</p>
 </div>
 </div>
 <div class="pillar-item">
 <b>02</b>
 <div>
-<h4>Clean, Modern Websites</h4>
+<h3>Clean, Modern Websites</h3>
 <p>No sluggish page builders. Every site is built with clean, modern code for smooth, reliable performance on every phone and laptop.</p>
 </div>
 </div>
 <div class="pillar-item">
 <b>03</b>
 <div>
-<h4>100% Domain &amp; Brand Ownership</h4>
+<h3>100% Domain &amp; Brand Ownership</h3>
 <p>Your domain, accounts, and live website are registered in your name from day one, zero lock-in.</p>
 </div>
 </div>
@@ -361,7 +489,7 @@
 </div>
 </div>
 <div class="footer-col footer-nav-col">
-<h4 class="footer-col-title">NAVIGATE</h4>
+<p class="footer-col-title">NAVIGATE</p>
 <ul class="footer-link-list">
 <li>
 <button class="footer-nav-link" data-section="about">
@@ -391,7 +519,7 @@
 </ul>
 </div>
 <div class="footer-col footer-connect-col">
-<h4 class="footer-col-title">CONNECT</h4>
+<p class="footer-col-title">CONNECT</p>
 <p class="footer-connect-desc">
                                 Have a project in mind or want to discuss an idea? Reach out directly.
                             </p>
@@ -404,21 +532,21 @@
 </a>
 </div>
 <div class="footer-social-wrapper">
-<h5 class="footer-social-label">FOLLOW US</h5>
+<p class="footer-social-label">FOLLOW US</p>
 <div class="footer-social-grid">
-<a aria-label="Instagram" class="footer-social-icon" href="https://www.instagram.com/code_sketcherz_?exln=ajBhZGI0NzRoY2xs" rel="noopener noreferrer" target="_blank">
+<a aria-label="Instagram" class="footer-social-icon" href="https://www.instagram.com/code_sketcherz_" rel="noopener noreferrer" target="_blank">
 <svg fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="16">
 <rect height="20" rx="5" ry="5" width="20" x="2" y="2"></rect>
 <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
 <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"></line>
 </svg>
 </a>
-<a aria-label="YouTube" class="footer-social-icon" href="https://youtube.com/@codesketcherz?si=xX7CifYzbrCI3W1s" rel="noopener noreferrer" target="_blank">
+<a aria-label="YouTube" class="footer-social-icon" href="https://youtube.com/@codesketcherz" rel="noopener noreferrer" target="_blank">
 <svg fill="currentColor" height="17" viewbox="0 0 24 24" width="17">
 <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"></path>
 </svg>
 </a>
-<a aria-label="LinkedIn" class="footer-social-icon" href="https://www.linkedin.com/in/code-sketcherz-11259b449?utm_source=share_via&amp;utm_content=profile&amp;utm_medium=member_android" rel="noopener noreferrer" target="_blank">
+<a aria-label="LinkedIn" class="footer-social-icon" href="https://www.linkedin.com/in/code-sketcherz-11259b449" rel="noopener noreferrer" target="_blank">
 <svg fill="currentColor" height="16" viewbox="0 0 24 24" width="16">
 <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"></path>
 </svg>
@@ -626,7 +754,7 @@
 </div>
 </div>
 <div class="footer-col footer-nav-col">
-<h4 class="footer-col-title">NAVIGATE</h4>
+<p class="footer-col-title">NAVIGATE</p>
 <ul class="footer-link-list">
 <li>
 <button class="footer-nav-link" data-section="about">
@@ -656,7 +784,7 @@
 </ul>
 </div>
 <div class="footer-col footer-connect-col">
-<h4 class="footer-col-title">CONNECT</h4>
+<p class="footer-col-title">CONNECT</p>
 <p class="footer-connect-desc">
                                 Have a project in mind or want to discuss an idea? Reach out directly.
                             </p>
@@ -669,21 +797,21 @@
 </a>
 </div>
 <div class="footer-social-wrapper">
-<h5 class="footer-social-label">FOLLOW US</h5>
+<p class="footer-social-label">FOLLOW US</p>
 <div class="footer-social-grid">
-<a aria-label="Instagram" class="footer-social-icon" href="https://www.instagram.com/code_sketcherz_?exln=ajBhZGI0NzRoY2xs" rel="noopener noreferrer" target="_blank">
+<a aria-label="Instagram" class="footer-social-icon" href="https://www.instagram.com/code_sketcherz_" rel="noopener noreferrer" target="_blank">
 <svg fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="16">
 <rect height="20" rx="5" ry="5" width="20" x="2" y="2"></rect>
 <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
 <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"></line>
 </svg>
 </a>
-<a aria-label="YouTube" class="footer-social-icon" href="https://youtube.com/@codesketcherz?si=xX7CifYzbrCI3W1s" rel="noopener noreferrer" target="_blank">
+<a aria-label="YouTube" class="footer-social-icon" href="https://youtube.com/@codesketcherz" rel="noopener noreferrer" target="_blank">
 <svg fill="currentColor" height="17" viewbox="0 0 24 24" width="17">
 <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"></path>
 </svg>
 </a>
-<a aria-label="LinkedIn" class="footer-social-icon" href="https://www.linkedin.com/in/code-sketcherz-11259b449?utm_source=share_via&amp;utm_content=profile&amp;utm_medium=member_android" rel="noopener noreferrer" target="_blank">
+<a aria-label="LinkedIn" class="footer-social-icon" href="https://www.linkedin.com/in/code-sketcherz-11259b449" rel="noopener noreferrer" target="_blank">
 <svg fill="currentColor" height="16" viewbox="0 0 24 24" width="16">
 <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"></path>
 </svg>
@@ -746,7 +874,7 @@
 </div>
 <div class="panel-bottom-block block-yellow">
 <div class="work-showcase-wrapper" data-slot="work">
-<div class="projects-showcase-list" id="workProjectsGrid"><article class="project-feature" data-project-index="1"><div class="project-feature-media"><img alt="Villimalai Forest Cafe project preview" loading="lazy" src="Images/our works/forest-cafe.webp"/></div><div class="project-feature-copy"><h4>Villimalai Forest Cafe</h4><p>A minimalist cottage resort and coffee farm showcase built to highlight scenic stays, menu stories, and direct guest bookings.</p><span class="project-feature-meta">Website Design · Cottage Showcase · Google Business Setup</span><a class="project-feature-link" href="https://forestcafekhills.in/" rel="noopener noreferrer" target="_blank">VIEW WEBSITE ↗</a></div></article><article class="project-feature" data-project-index="2"><div class="project-feature-media"><img alt="Fitness &amp; Platform project preview" loading="lazy" src="Images/our works/raj-fitness.webp"/></div><div class="project-feature-copy"><h4>Fitness &amp; Gym Platform</h4><p>High-energy fitness club website and digital presence showcasing training programs, membership plans, schedules, and direct membership enquiries.</p><span class="project-feature-meta">Gym Website · Membership Plans · Local Google Visibility</span><a class="project-feature-link" href="https://raj-fitness.netlify.app/" rel="noopener noreferrer" target="_blank">VIEW WEBSITE ↗</a></div></article><article class="project-feature" data-project-index="3"><div class="project-feature-media"><img alt="Cliniqpa project preview" loading="lazy" src="Images/our works/clinic.webp"/></div><div class="project-feature-copy"><h4>Cliniqpa</h4><p>A digital clinic platform designed to support streamlined clinic operations and provide a clear, accessible management experience.</p><span class="project-feature-meta">Clinic Management Platform · Dashboard</span><a class="project-feature-link" href="https://cliniq-pa-mern.vercel.app/dashboard" rel="noopener noreferrer" target="_blank">VIEW WEBSITE ↗</a></div></article></div>
+<div class="projects-showcase-list" id="workProjectsGrid"><article class="project-feature" data-project-index="1"><div class="project-feature-media"><img alt="Villimalai Forest Cafe project preview" height="1080" loading="lazy" src="Images/our works/forest-cafe.webp" width="1920"/></div><div class="project-feature-copy"><h3>Villimalai Forest Cafe</h3><p>A minimalist cottage resort and coffee farm showcase built to highlight scenic stays, menu stories, and direct guest bookings.</p><span class="project-feature-meta">Website Design · Cottage Showcase · Google Business Setup</span><a class="project-feature-link" href="https://forestcafekhills.in/" rel="noopener noreferrer" target="_blank">VIEW WEBSITE ↗</a></div></article><article class="project-feature" data-project-index="2"><div class="project-feature-media"><img alt="Fitness &amp; Gym Platform project preview" height="773" loading="lazy" src="Images/our works/raj-fitness.webp" width="1589"/></div><div class="project-feature-copy"><h3>Fitness &amp; Gym Platform</h3><p>High-energy fitness club website and digital presence showcasing training programs, membership plans, schedules, and direct membership enquiries.</p><span class="project-feature-meta">Gym Website · Membership Plans · Local Google Visibility</span><a class="project-feature-link" href="https://raj-fitness.netlify.app/" rel="noopener noreferrer" target="_blank">VIEW WEBSITE ↗</a></div></article><article class="project-feature" data-project-index="3"><div class="project-feature-media"><img alt="Cliniqpa project preview" height="773" loading="lazy" src="Images/our works/clinic.webp" width="1581"/></div><div class="project-feature-copy"><h3>Cliniqpa</h3><p>A digital clinic platform designed to support streamlined clinic operations and provide a clear, accessible management experience.</p><span class="project-feature-meta">Clinic Management Platform · Dashboard</span><a class="project-feature-link" href="https://cliniq-pa-mern.vercel.app/dashboard" rel="noopener noreferrer" target="_blank">VIEW WEBSITE ↗</a></div></article></div>
 </div>
 <div class="section-next-wrap section-navigation-row"><button aria-label="Back to SERVICES" class="cs-next-trigger cs-next-trigger--back" data-next-target="services" type="button">
 <span aria-hidden="true" class="btn-pulse-ring"></span>
@@ -790,7 +918,7 @@
 </div>
 </div>
 <div class="footer-col footer-nav-col">
-<h4 class="footer-col-title">NAVIGATE</h4>
+<p class="footer-col-title">NAVIGATE</p>
 <ul class="footer-link-list">
 <li>
 <button class="footer-nav-link" data-section="about">
@@ -820,7 +948,7 @@
 </ul>
 </div>
 <div class="footer-col footer-connect-col">
-<h4 class="footer-col-title">CONNECT</h4>
+<p class="footer-col-title">CONNECT</p>
 <p class="footer-connect-desc">
                                 Have a project in mind or want to discuss an idea? Reach out directly.
                             </p>
@@ -833,21 +961,21 @@
 </a>
 </div>
 <div class="footer-social-wrapper">
-<h5 class="footer-social-label">FOLLOW US</h5>
+<p class="footer-social-label">FOLLOW US</p>
 <div class="footer-social-grid">
-<a aria-label="Instagram" class="footer-social-icon" href="https://www.instagram.com/code_sketcherz_?exln=ajBhZGI0NzRoY2xs" rel="noopener noreferrer" target="_blank">
+<a aria-label="Instagram" class="footer-social-icon" href="https://www.instagram.com/code_sketcherz_" rel="noopener noreferrer" target="_blank">
 <svg fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="16">
 <rect height="20" rx="5" ry="5" width="20" x="2" y="2"></rect>
 <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
 <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"></line>
 </svg>
 </a>
-<a aria-label="YouTube" class="footer-social-icon" href="https://youtube.com/@codesketcherz?si=xX7CifYzbrCI3W1s" rel="noopener noreferrer" target="_blank">
+<a aria-label="YouTube" class="footer-social-icon" href="https://youtube.com/@codesketcherz" rel="noopener noreferrer" target="_blank">
 <svg fill="currentColor" height="17" viewbox="0 0 24 24" width="17">
 <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"></path>
 </svg>
 </a>
-<a aria-label="LinkedIn" class="footer-social-icon" href="https://www.linkedin.com/in/code-sketcherz-11259b449?utm_source=share_via&amp;utm_content=profile&amp;utm_medium=member_android" rel="noopener noreferrer" target="_blank">
+<a aria-label="LinkedIn" class="footer-social-icon" href="https://www.linkedin.com/in/code-sketcherz-11259b449" rel="noopener noreferrer" target="_blank">
 <svg fill="currentColor" height="16" viewbox="0 0 24 24" width="16">
 <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"></path>
 </svg>
@@ -1010,7 +1138,7 @@
 </div>
 </div>
 <div class="footer-col footer-nav-col">
-<h4 class="footer-col-title">NAVIGATE</h4>
+<p class="footer-col-title">NAVIGATE</p>
 <ul class="footer-link-list">
 <li>
 <button class="footer-nav-link" data-section="about">
@@ -1040,7 +1168,7 @@
 </ul>
 </div>
 <div class="footer-col footer-connect-col">
-<h4 class="footer-col-title">CONNECT</h4>
+<p class="footer-col-title">CONNECT</p>
 <p class="footer-connect-desc">
                                 Have a project in mind or want to discuss an idea? Reach out directly.
                             </p>
@@ -1053,21 +1181,21 @@
 </a>
 </div>
 <div class="footer-social-wrapper">
-<h5 class="footer-social-label">FOLLOW US</h5>
+<p class="footer-social-label">FOLLOW US</p>
 <div class="footer-social-grid">
-<a aria-label="Instagram" class="footer-social-icon" href="https://www.instagram.com/code_sketcherz_?exln=ajBhZGI0NzRoY2xs" rel="noopener noreferrer" target="_blank">
+<a aria-label="Instagram" class="footer-social-icon" href="https://www.instagram.com/code_sketcherz_" rel="noopener noreferrer" target="_blank">
 <svg fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="16">
 <rect height="20" rx="5" ry="5" width="20" x="2" y="2"></rect>
 <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
 <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"></line>
 </svg>
 </a>
-<a aria-label="YouTube" class="footer-social-icon" href="https://youtube.com/@codesketcherz?si=xX7CifYzbrCI3W1s" rel="noopener noreferrer" target="_blank">
+<a aria-label="YouTube" class="footer-social-icon" href="https://youtube.com/@codesketcherz" rel="noopener noreferrer" target="_blank">
 <svg fill="currentColor" height="17" viewbox="0 0 24 24" width="17">
 <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"></path>
 </svg>
 </a>
-<a aria-label="LinkedIn" class="footer-social-icon" href="https://www.linkedin.com/in/code-sketcherz-11259b449?utm_source=share_via&amp;utm_content=profile&amp;utm_medium=member_android" rel="noopener noreferrer" target="_blank">
+<a aria-label="LinkedIn" class="footer-social-icon" href="https://www.linkedin.com/in/code-sketcherz-11259b449" rel="noopener noreferrer" target="_blank">
 <svg fill="currentColor" height="16" viewbox="0 0 24 24" width="16">
 <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"></path>
 </svg>
@@ -1156,7 +1284,7 @@
 <span class="contact-detail-icon">◎</span>
 <div>
 <small>FOLLOW OUR JOURNEY</small>
-<a href="https://www.instagram.com/code_sketcherz_?exln=ajBhZGI0NzRoY2xs" rel="noopener" target="_blank">
+<a href="https://www.instagram.com/code_sketcherz_" rel="noopener" target="_blank">
                                         Instagram
                                     </a>
 </div>
@@ -1165,7 +1293,7 @@
 <span class="contact-detail-icon">▶</span>
 <div>
 <small>WATCH OUR CONTENT</small>
-<a href="https://youtube.com/@codesketcherz?si=xX7CifYzbrCI3W1s" rel="noopener" target="_blank">
+<a href="https://youtube.com/@codesketcherz" rel="noopener" target="_blank">
                                         YouTube
                                     </a>
 </div>
@@ -1193,6 +1321,10 @@
                                 </p>
 </div>
 <form id="contactForm" novalidate="">
+<div class="contact-attached-services" hidden="" id="contactAttachedServices">
+<span class="contact-attached-label">SELECTED SERVICES FROM HERO FOLDER</span>
+<div aria-live="polite" class="contact-attached-chips" id="contactAttachedChips"></div>
+</div>
 <div class="contact-input-row">
 <label>
                                         YOUR NAME
@@ -1267,6 +1399,50 @@
 </form>
 </div>
 </div>
+<section aria-labelledby="faqHeading" class="faq-section" id="faq">
+<div class="faq-header">
+<span class="faq-eyebrow">FAQ</span>
+<h3 id="faqHeading">Quick answers before you <span>reach out</span></h3>
+</div>
+<div class="faq-list">
+<details class="faq-item">
+<summary class="faq-question">
+<span>How do you actually build a site at Code Sketcherz?</span>
+<span aria-hidden="true" class="faq-toggle-icon"></span>
+</summary>
+<div class="faq-answer">
+<p>You talk straight with the people building it. We plan the pages, design the screens, write clean code, and ship a site you own.</p>
+</div>
+</details>
+<details class="faq-item">
+<summary class="faq-question">
+<span>Do you only take clients from Salem?</span>
+<span aria-hidden="true" class="faq-toggle-icon"></span>
+</summary>
+<div class="faq-answer">
+<p>No, Salem is home base, and we work with shops, cafes, clinics, and founders across Tamil Nadu, India, and beyond.</p>
+</div>
+</details>
+<details class="faq-item">
+<summary class="faq-question">
+<span>How long does a normal website take?</span>
+<span aria-hidden="true" class="faq-toggle-icon"></span>
+</summary>
+<div class="faq-answer">
+<p>A clean business or portfolio site usually takes a couple of weeks once content is ready. Custom billing or web apps take longer based on scope.</p>
+</div>
+</details>
+<details class="faq-item">
+<summary class="faq-question">
+<span>How do we start or ask for a quote?</span>
+<span aria-hidden="true" class="faq-toggle-icon"></span>
+</summary>
+<div class="faq-answer">
+<p>Drop your service stickers into the folder, open the contact form, or call +91 88385 66183.</p>
+</div>
+</details>
+</div>
+</section>
 <div class="section-next-wrap section-navigation-row"><button aria-label="Back to TESTIMONIALS" class="cs-next-trigger cs-next-trigger--back" data-next-target="testimonial" type="button">
 <span aria-hidden="true" class="btn-pulse-ring"></span>
 <span class="btn-inner">
@@ -1302,7 +1478,7 @@
 </div>
 </div>
 <div class="footer-col footer-nav-col">
-<h4 class="footer-col-title">NAVIGATE</h4>
+<p class="footer-col-title">NAVIGATE</p>
 <ul class="footer-link-list">
 <li>
 <button class="footer-nav-link" data-section="about">
@@ -1332,7 +1508,7 @@
 </ul>
 </div>
 <div class="footer-col footer-connect-col">
-<h4 class="footer-col-title">CONNECT</h4>
+<p class="footer-col-title">CONNECT</p>
 <p class="footer-connect-desc">
                                 Have a project in mind or want to discuss an idea? Reach out directly.
                             </p>
@@ -1345,21 +1521,21 @@
 </a>
 </div>
 <div class="footer-social-wrapper">
-<h5 class="footer-social-label">FOLLOW US</h5>
+<p class="footer-social-label">FOLLOW US</p>
 <div class="footer-social-grid">
-<a aria-label="Instagram" class="footer-social-icon" href="https://www.instagram.com/code_sketcherz_?exln=ajBhZGI0NzRoY2xs" rel="noopener noreferrer" target="_blank">
+<a aria-label="Instagram" class="footer-social-icon" href="https://www.instagram.com/code_sketcherz_" rel="noopener noreferrer" target="_blank">
 <svg fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="16">
 <rect height="20" rx="5" ry="5" width="20" x="2" y="2"></rect>
 <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
 <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"></line>
 </svg>
 </a>
-<a aria-label="YouTube" class="footer-social-icon" href="https://youtube.com/@codesketcherz?si=xX7CifYzbrCI3W1s" rel="noopener noreferrer" target="_blank">
+<a aria-label="YouTube" class="footer-social-icon" href="https://youtube.com/@codesketcherz" rel="noopener noreferrer" target="_blank">
 <svg fill="currentColor" height="17" viewbox="0 0 24 24" width="17">
 <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"></path>
 </svg>
 </a>
-<a aria-label="LinkedIn" class="footer-social-icon" href="https://www.linkedin.com/in/code-sketcherz-11259b449?utm_source=share_via&amp;utm_content=profile&amp;utm_medium=member_android" rel="noopener noreferrer" target="_blank">
+<a aria-label="LinkedIn" class="footer-social-icon" href="https://www.linkedin.com/in/code-sketcherz-11259b449" rel="noopener noreferrer" target="_blank">
 <svg fill="currentColor" height="16" viewbox="0 0 24 24" width="16">
 <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"></path>
 </svg>

@@ -271,7 +271,9 @@
     'Business Software': 'Business Software',
     'Brand & Visual Design': 'Brand & Visual Design',
     'Digital Marketing': 'Digital Marketing',
-    'Website Redesign & Care': 'Website Redesign & Care'
+    'Website Redesign & Care': 'Website Redesign & Care',
+    'Creative Consulting': 'Other',
+    'Other': 'Other'
   };
 
   function normalizeLabel(text) {
@@ -961,6 +963,10 @@
       els[key].addEventListener('blur', () => { touched[key] = true; validate(key); });
       els[key].addEventListener('input', () => { if (touched[key]) validate(key); });
     });
+    els.message.addEventListener('input', () => {
+      delete els.message.dataset.folderPrefill;
+    });
+
     function formDetails() {
       const lines = [
         'Hello Code Sketcherz, I would like to discuss a project.',
@@ -970,6 +976,9 @@
         '*Mobile:* ' + (els.mobile.value.trim() || 'Not provided'),
         '*Project Type:* ' + els.project.value
       ];
+      if (selectedHeroServices.length) {
+        lines.push('*Selected Services:* ' + selectedHeroServices.map(s => s.label).join(', '));
+      }
       if (isOtherSelected()) lines.push('*Custom Project Type:* ' + els.other.value.trim());
       const chip = contactForm.querySelector('.prompt-chip.is-selected');
       if (chip) lines.push('*Starting Point:* ' + chip.textContent.trim());
@@ -1128,6 +1137,255 @@
   initFooter();
 
   // ==========================================
+  // 10.65. HERO SERVICE DROP FOLDER -> CONTACT BRIDGE
+  // ==========================================
+
+  const selectedHeroServices = [];
+  const heroFolderEl = document.getElementById('heroProjectFolder');
+  const heroFolderCount = document.getElementById('heroFolderCount');
+  const heroFolderStack = document.getElementById('heroFolderStack');
+  const heroPocketEmpty = document.getElementById('heroPocketEmpty');
+  const heroPocketFilled = document.getElementById('heroPocketFilled');
+  const heroPocketStatus = document.getElementById('heroPocketStatus');
+  const heroFolderCta = document.getElementById('heroFolderCta');
+  const contactAttachedWrap = document.getElementById('contactAttachedServices');
+  const contactAttachedChips = document.getElementById('contactAttachedChips');
+  const stickerRestoreMap = new Map();
+  const stickerPullMap = new Map();
+  let folderPulseTimer = null;
+
+  function renderHeroFolderUI() {
+    const count = selectedHeroServices.length;
+    const hasItems = count > 0;
+    if (heroFolderEl) {
+      heroFolderEl.classList.toggle('is-has-items', hasItems);
+    }
+    if (heroFolderCount) {
+      heroFolderCount.textContent = String(count);
+      heroFolderCount.hidden = !hasItems;
+    }
+    if (heroPocketEmpty) {
+      heroPocketEmpty.hidden = hasItems;
+    }
+    if (heroPocketFilled) {
+      heroPocketFilled.hidden = !hasItems;
+    }
+    if (heroPocketStatus) {
+      heroPocketStatus.textContent = count === 1 ? 'service collected' : 'services collected';
+    }
+    if (heroFolderStack) {
+      heroFolderStack.innerHTML = '';
+      heroFolderStack.dataset.count = String(count);
+      const validItems = selectedHeroServices.filter(item => Boolean(item.imgSrc));
+      const frontLimit = 4;
+      const frontItems = validItems.slice(0, frontLimit);
+      const backItems = validItems.slice(frontLimit);
+      heroFolderStack.dataset.tiered = backItems.length > 0 ? 'true' : 'false';
+      heroFolderStack.hidden = !hasItems;
+
+      function buildMiniCard(item, tier, backIndex, backCount) {
+        const mini = document.createElement('button');
+        mini.type = 'button';
+        mini.className = 'hero-folder-mini-card';
+        mini.dataset.tier = tier;
+        mini.title = 'Drag or tap to pull ' + item.label + ' back to hero';
+        mini.setAttribute('aria-label', 'Pull ' + item.label + ' out of folder');
+        if (tier === 'back' && backCount > 4 && backIndex > 0) {
+          const tighten = Math.min(48, 28 + (backCount - 4) * 5);
+          mini.style.marginLeft = -tighten + 'px';
+        }
+        const thumb = document.createElement('img');
+        thumb.src = item.imgSrc;
+        thumb.alt = item.label;
+        thumb.loading = 'eager';
+        thumb.decoding = 'sync';
+        thumb.draggable = false;
+        mini.appendChild(thumb);
+
+        mini.addEventListener('pointerdown', ev => {
+          if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+          ev.preventDefault();
+          ev.stopPropagation();
+          const miniRect = mini.getBoundingClientRect();
+          const pullFn = stickerPullMap.get(item.project);
+          if (typeof pullFn === 'function') {
+            removeHeroService(item.project, { skipRestore: true });
+            pullFn(ev, miniRect);
+          } else {
+            removeHeroService(item.project);
+          }
+        });
+        mini.addEventListener('keydown', ev => {
+          if (ev.key === 'Enter' || ev.key === ' ') {
+            ev.preventDefault();
+            ev.stopPropagation();
+            removeHeroService(item.project);
+          }
+        });
+        return mini;
+      }
+
+      if (backItems.length > 0) {
+        const backRow = document.createElement('div');
+        backRow.className = 'hero-folder-row hero-folder-row--back';
+        backRow.dataset.rowCount = String(Math.min(backItems.length, 4));
+        backItems.forEach((item, idx) => {
+          backRow.appendChild(buildMiniCard(item, 'back', idx, backItems.length));
+        });
+        heroFolderStack.appendChild(backRow);
+      }
+
+      if (frontItems.length > 0) {
+        const frontRow = document.createElement('div');
+        frontRow.className = 'hero-folder-row hero-folder-row--front';
+        frontRow.dataset.rowCount = String(frontItems.length);
+        frontItems.forEach((item, idx) => {
+          frontRow.appendChild(buildMiniCard(item, 'front', idx, frontItems.length));
+        });
+        heroFolderStack.appendChild(frontRow);
+      }
+    }
+    if (contactAttachedWrap && contactAttachedChips) {
+      contactAttachedChips.innerHTML = '';
+      contactAttachedWrap.hidden = !hasItems;
+      selectedHeroServices.forEach(item => {
+        const chip = document.createElement('span');
+        chip.className = 'contact-attached-chip';
+        const text = document.createElement('span');
+        text.textContent = item.label;
+        const rm = document.createElement('button');
+        rm.type = 'button';
+        rm.className = 'contact-attached-remove';
+        rm.setAttribute('aria-label', 'Remove ' + item.label);
+        rm.textContent = '×';
+        rm.addEventListener('click', ev => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          removeHeroService(item.project);
+        });
+        chip.appendChild(text);
+        chip.appendChild(rm);
+        contactAttachedChips.appendChild(chip);
+      });
+    }
+  }
+
+  function syncFolderPrefillToForm() {
+    const messageEl = document.getElementById('contactMessage');
+    if (selectedHeroServices.length > 0) {
+      selectProjectType(selectedHeroServices[0].project);
+      if (messageEl && (!messageEl.value.trim() || messageEl.dataset.folderPrefill === 'true')) {
+        messageEl.value = 'Hi Code Sketcherz, I am interested in: ' + selectedHeroServices.map(s => s.label).join(', ') + '.';
+        messageEl.dataset.folderPrefill = 'true';
+        messageEl.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+    } else if (messageEl && messageEl.dataset.folderPrefill === 'true') {
+      messageEl.value = '';
+      delete messageEl.dataset.folderPrefill;
+      messageEl.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  }
+
+  function addHeroService(project, label, imgSrc, restoreFn, pullOutFn) {
+    const cleanProject = String(project || '').trim();
+    const cleanLabel = String(label || (cleanProject === 'Other' ? 'Creative Consulting' : cleanProject)).trim();
+    if (!cleanProject && !cleanLabel) return;
+    const key = cleanProject || cleanLabel;
+    if (typeof restoreFn === 'function') {
+      stickerRestoreMap.set(key, restoreFn);
+    }
+    if (typeof pullOutFn === 'function') {
+      stickerPullMap.set(key, pullOutFn);
+    }
+    if (!selectedHeroServices.some(s => s.project === key)) {
+      selectedHeroServices.push({ project: key, label: cleanLabel, imgSrc: imgSrc || '' });
+    }
+    renderHeroFolderUI();
+    syncFolderPrefillToForm();
+
+    if (heroFolderEl) {
+      heroFolderEl.classList.remove('is-dropped-pulse');
+      void heroFolderEl.offsetWidth;
+      heroFolderEl.classList.add('is-dropped-pulse');
+      clearTimeout(folderPulseTimer);
+      folderPulseTimer = setTimeout(() => {
+        heroFolderEl.classList.remove('is-dropped-pulse');
+      }, 240);
+    }
+  }
+
+  function removeHeroService(projectKey, options) {
+    const idx = selectedHeroServices.findIndex(s => s.project === projectKey);
+    if (idx === -1) return;
+    selectedHeroServices.splice(idx, 1);
+    const skipRestore = options && options.skipRestore;
+    const restoreFn = stickerRestoreMap.get(projectKey);
+    stickerRestoreMap.delete(projectKey);
+    stickerPullMap.delete(projectKey);
+    if (!skipRestore && typeof restoreFn === 'function') {
+      restoreFn();
+    }
+    renderHeroFolderUI();
+    syncFolderPrefillToForm();
+  }
+
+  function openContactFromHeroFolder() {
+    if (selectedHeroServices.length > 0) {
+      syncFolderPrefillToForm();
+    }
+    hasNavigatedFromHero = true;
+    goToSection('contact', { historyMode: 'push' });
+
+    const contactPanel = panels[ids.indexOf('contact')];
+    const formTarget = document.getElementById('contactForm');
+    if (!contactPanel || !formTarget) return;
+
+    const started = Date.now();
+    (function waitThenScrollToForm() {
+      if (isTransitioning && Date.now() - started < 2000) {
+        setTimeout(waitThenScrollToForm, 60);
+        return;
+      }
+      setTimeout(() => {
+        const panelRect = contactPanel.getBoundingClientRect();
+        const formRect = formTarget.getBoundingClientRect();
+        const headerClearance = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 72) + 20;
+        const targetTop = Math.max(0, contactPanel.scrollTop + (formRect.top - panelRect.top) - headerClearance);
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (lenis && !reduce) {
+          lenis.scrollTo(targetTop, { duration: 1.0 });
+        } else {
+          contactPanel.scrollTo({ top: targetTop, behavior: reduce ? 'auto' : 'smooth' });
+        }
+      }, 60);
+    })();
+  }
+
+  if (heroFolderEl) {
+    heroFolderEl.addEventListener('click', event => {
+      if (event.target.closest('.hero-folder-mini-card, .hero-folder-cta, .hero-pocket-empty')) return;
+      event.preventDefault();
+      openContactFromHeroFolder();
+    });
+  }
+  if (heroPocketEmpty) {
+    heroPocketEmpty.addEventListener('click', event => {
+      event.preventDefault();
+      event.stopPropagation();
+      openContactFromHeroFolder();
+    });
+  }
+  if (heroFolderCta) {
+    heroFolderCta.addEventListener('click', event => {
+      event.preventDefault();
+      event.stopPropagation();
+      openContactFromHeroFolder();
+    });
+  }
+
+  renderHeroFolderUI();
+
+  // ==========================================
   // 10.7. HERO WEBGL PEELABLE STICKERS
   // ==========================================
 
@@ -1140,8 +1398,7 @@
       cards.forEach(card => {
         card.addEventListener('click', event => {
           event.preventDefault();
-          hasNavigatedFromHero = true;
-          goToSection('services', { historyMode: 'push' });
+          event.stopPropagation();
         });
       });
       return;
@@ -1155,6 +1412,7 @@
     const MID_FALL_SCALE = 0.96;
     const FALL_DURATION = 0.62;
     const PASTE_DURATION = 0.30;
+    const ABSORB_DURATION = 0.24;
     const DRAG_TILT_SENSITIVITY = 0.35;
     const maxTilt = 4;
     const DRAG_TILT_SMOOTHING = 0.1;
@@ -1340,6 +1598,26 @@
     let topZ = 1000;
     const stickerStates = [];
 
+    function isOverHeroFolder(clientX, clientY, state) {
+      if (!heroFolderEl) return false;
+      const fr = heroFolderEl.getBoundingClientRect();
+      if (!fr.width || !fr.height) return false;
+      const pad = 16;
+      const topPad = 24;
+      if (
+        clientX >= fr.left - pad &&
+        clientX <= fr.right + pad &&
+        clientY >= fr.top - topPad &&
+        clientY <= fr.bottom + pad
+      ) {
+        return true;
+      }
+      const sr = state.art.getBoundingClientRect();
+      const overlapX = Math.max(0, Math.min(sr.right, fr.right) - Math.max(sr.left, fr.left));
+      const overlapY = Math.max(0, Math.min(sr.bottom, fr.bottom) - Math.max(sr.top, fr.top));
+      return overlapX > sr.width * 0.24 && overlapY > sr.height * 0.20;
+    }
+
     function resizeSticker(state) {
       if (!state.gl) return false;
       const artW = state.art.clientWidth;
@@ -1395,11 +1673,11 @@
       }
 
       const s = smoothstep01(state.lift);
-      const dragWeight = state.held || state.falling || state.sticking ? smoothstep01(Math.max(state.lift, state.uHeld, state.cup * 0.45)) : 0;
-      const hoverWeight = state.held || state.falling || state.sticking ? Math.max(smoothstep01(state.peel / 0.45), dragWeight) : smoothstep01(state.peel / 0.45);
+      const dragWeight = state.held || state.falling || state.sticking || state.absorbing ? smoothstep01(Math.max(state.lift, state.uHeld, state.cup * 0.45)) : 0;
+      const hoverWeight = state.held || state.falling || state.sticking || state.absorbing ? Math.max(smoothstep01(state.peel / 0.45), dragWeight) : smoothstep01(state.peel / 0.45);
       const elevation = s * ELEVATION_INTERNAL_MAX;
-      const pinScale = state.held || state.falling || state.sticking || state.uHeld > 0.01 ? 1.0 : 0.0;
-      const isHoverCurl = !state.held && !state.falling && !state.sticking && (state.hovered || state.peel > 0.001) ? 1.0 : 0.0;
+      const pinScale = state.held || state.falling || state.sticking || state.absorbing || state.uHeld > 0.01 ? 1.0 : 0.0;
+      const isHoverCurl = !state.held && !state.falling && !state.sticking && !state.absorbing && (state.hovered || state.peel > 0.001) ? 1.0 : 0.0;
 
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
@@ -1507,6 +1785,47 @@
         state.velX *= 0.85;
         state.velY *= 0.85;
         state.rawVx *= 0.85;
+      } else if (state.absorbing) {
+        // Consume dropped sticker smoothly into the folder tray and hide it from hero
+        state.absorbProgress = Math.min(1, state.absorbProgress + dt / ABSORB_DURATION);
+        const p = state.absorbProgress;
+        const easeOut = 1.0 - Math.pow(1.0 - p, 3.0);
+        state.uHeld = state.dropStartHeld * (1.0 - easeOut);
+        state.cup = 0;
+        state.peel = state.dropStartPeel + (0.65 - state.dropStartPeel) * easeOut;
+        state.lift = state.dropStartLift * (1.0 - easeOut);
+        state.airX *= 0.8;
+        state.airY *= 0.8;
+        state.swingAngle = state.dropStartSwing * (1.0 - easeOut);
+        state.dragTiltX = state.dropStartTiltX * (1.0 - easeOut);
+        state.dragTiltY = state.dropStartTiltY * (1.0 - easeOut);
+        state.displayScale = state.dropStartScale + (0.24 - state.dropStartScale) * easeOut;
+
+        state.card.style.left = (state.dropStartLeft + (state.absorbLeft - state.dropStartLeft) * easeOut).toFixed(2) + 'px';
+        state.card.style.top = (state.dropStartTop + (state.absorbTop - state.dropStartTop) * easeOut).toFixed(2) + 'px';
+        state.card.style.opacity = p < 0.3 ? '1' : Math.max(0, 1.0 - (p - 0.3) / 0.7).toFixed(3);
+
+        if (state.absorbProgress >= 1) {
+          state.absorbing = false;
+          state.absorbProgress = 0;
+          state.held = false;
+          state.peeling = false;
+          state.falling = false;
+          state.sticking = false;
+          state.uHeld = 0;
+          state.peel = 0;
+          state.lift = 0;
+          state.cup = 0;
+          state.displayScale = REST_SCALE;
+          state.card.dataset.collected = 'true';
+          state.card.classList.add('is-collected');
+          state.card.classList.remove('is-dragging', 'is-settling');
+          state.card.style.opacity = '';
+          state.card.style.pointerEvents = '';
+          state.inner.style.transform = '';
+          state.rafId = null;
+          return;
+        }
       } else if (state.falling) {
         // Phase A (~620ms): 2 slow airy glides with concave cup curve (center down, 4 corners up)
         state.fallProgress = Math.min(1, state.fallProgress + dt / FALL_DURATION);
@@ -1623,13 +1942,14 @@
 
       drawSticker(state);
 
-      const targetScale = state.held ? LIFT_SCALE : (state.hovered && !state.falling && !state.sticking ? HOVER_SCALE : REST_SCALE);
-      const targetPeel = state.hovered && !state.held && !state.falling && !state.sticking ? 0.45 : 0;
-      const targetLift = state.hovered && !state.held && !state.falling && !state.sticking ? 0.22 : 0;
+      const targetScale = state.held ? LIFT_SCALE : (state.hovered && !state.falling && !state.sticking && !state.absorbing ? HOVER_SCALE : REST_SCALE);
+      const targetPeel = state.hovered && !state.held && !state.falling && !state.sticking && !state.absorbing ? 0.45 : 0;
+      const targetLift = state.hovered && !state.held && !state.falling && !state.sticking && !state.absorbing ? 0.22 : 0;
       const settled =
         !state.held &&
         !state.falling &&
         !state.sticking &&
+        !state.absorbing &&
         Math.abs(state.peel - targetPeel) <= 0.002 &&
         Math.abs(state.lift - targetLift) <= 0.002 &&
         state.uHeld <= 0.005 &&
@@ -1704,9 +2024,14 @@
       state.fallProgress = 0;
       state.sticking = false;
       state.pasteProgress = 0;
+      state.absorbing = false;
+      state.absorbProgress = 0;
+      state.pulledFromFolder = false;
       state.pasting = 0;
       state.sheenStrength = 0.26;
       state.card.classList.remove('is-dragging', 'is-settling');
+      state.card.style.opacity = '';
+      state.card.style.pointerEvents = '';
       state.inner.style.transform = '';
       drawSticker(state);
     }
@@ -1714,8 +2039,7 @@
     function attachFallbackClick(card) {
       card.addEventListener('click', event => {
         event.preventDefault();
-        hasNavigatedFromHero = true;
-        goToSection('services', { historyMode: 'push' });
+        event.stopPropagation();
       });
     }
 
@@ -1830,6 +2154,12 @@
         fallProgress: 0,
         sticking: false,
         pasteProgress: 0,
+        absorbing: false,
+        absorbProgress: 0,
+        absorbLeft: 0,
+        absorbTop: 0,
+        dropStartLeft: 0,
+        dropStartTop: 0,
         dropLeft: 0,
         dropTop: 0,
         dropStartHeld: 0,
@@ -1915,7 +2245,7 @@
       }
 
       card.addEventListener('pointerenter', event => {
-        if (event.pointerType === 'touch' || state.held || state.falling || state.sticking) return;
+        if (event.pointerType === 'touch' || state.held || state.falling || state.sticking || state.absorbing) return;
         updateHoverCornerAngle(event);
         state.pasting = 0;
         state.hovered = true;
@@ -1925,34 +2255,62 @@
       card.addEventListener('pointerleave', () => {
         if (!state.hovered) return;
         state.hovered = false;
-        if (!state.held && !state.falling && !state.sticking) {
+        if (!state.held && !state.falling && !state.sticking && !state.absorbing) {
           ensureLoop(state);
         }
       });
 
-      card.addEventListener('pointerdown', event => {
-        if (event.pointerType === 'mouse' && event.button !== 0) return;
-        event.preventDefault();
+      let windowFallbackActive = false;
 
+      function detachWindowFallback() {
+        if (!windowFallbackActive) return;
+        windowFallbackActive = false;
+        window.removeEventListener('pointermove', onPointerMove);
+        window.removeEventListener('pointerup', onPointerRelease);
+        window.removeEventListener('pointercancel', onPointerRelease);
+      }
+
+      function restoreCardToHero(repaint) {
+        delete card.dataset.collected;
+        card.classList.remove('is-collected', 'is-placed', 'is-dragging', 'is-settling');
+        card.style.left = '';
+        card.style.top = '';
+        card.style.right = '';
+        card.style.bottom = '';
+        card.style.zIndex = '';
+        card.style.opacity = '';
+        card.style.pointerEvents = '';
+        resetTapImmediate(state);
+        if (repaint) {
+          requestAnimationFrame(() => {
+            resizeSticker(state);
+            drawSticker(state);
+          });
+        }
+      }
+
+      function beginCardDrag(event, origX, origY, options) {
+        const fromFolder = Boolean(options && options.pulledFromFolder);
         clearTimeout(state.suppressClickTimer);
         state.suppressClick = false;
         state.hovered = false;
+        state.pulledFromFolder = fromFolder;
         state.pointerId = event.pointerId;
+
+        let captured = false;
         try {
           card.setPointerCapture(event.pointerId);
-        } catch (e) {}
-
-        // Lock current position into pixel left/top and disable floating animation permanently
-        let floatY = 0;
-        if (!card.classList.contains('is-placed')) {
-          const cs = getComputedStyle(card);
-          const parts = (cs.translate || '').trim().split(/\s+/);
-          if (parts.length >= 2) {
-            floatY = parseFloat(parts[1]) || 0;
-          }
+          captured = typeof card.hasPointerCapture !== 'function' || card.hasPointerCapture(event.pointerId);
+        } catch (e) {
+          captured = false;
         }
-        const origX = card.offsetLeft;
-        const origY = card.offsetTop + floatY;
+        if (!captured && !windowFallbackActive) {
+          windowFallbackActive = true;
+          window.addEventListener('pointermove', onPointerMove);
+          window.addEventListener('pointerup', onPointerRelease);
+          window.addEventListener('pointercancel', onPointerRelease);
+        }
+
         card.style.right = 'auto';
         card.style.bottom = 'auto';
         card.style.left = origX + 'px';
@@ -2005,6 +2363,9 @@
         state.peel = 0.12;
         state.lift = 0.18;
         state.uHeld = 0.25;
+        if (fromFolder) {
+          state.displayScale = 0.62;
+        }
         state.velX = 0;
         state.velY = 0;
         state.rawVx = 0;
@@ -2020,6 +2381,8 @@
         state.fallProgress = 0;
         state.sticking = false;
         state.pasteProgress = 0;
+        state.absorbing = false;
+        state.absorbProgress = 0;
         state.dragTiltX = 0;
         state.dragTiltY = 0;
         state.targetTiltX = 0;
@@ -2034,10 +2397,53 @@
 
         drawSticker(state);
         ensureLoop(state);
+      }
+
+      function pullOutFromPocket(event, miniRect) {
+        delete card.dataset.collected;
+        card.classList.remove('is-collected', 'is-dragging', 'is-settling');
+        card.classList.add('is-placed');
+        card.style.opacity = '';
+        card.style.pointerEvents = '';
+        card.style.right = 'auto';
+        card.style.bottom = 'auto';
+
+        const parentEl = card.offsetParent || card.parentElement || document.body;
+        const parentRect = parentEl.getBoundingClientRect();
+        const cardW = card.offsetWidth || 100;
+        const cardH = card.offsetHeight || 110;
+        const centerX = miniRect.left + miniRect.width * 0.5;
+        const centerY = miniRect.top + miniRect.height * 0.5;
+        const origX = centerX - parentRect.left - cardW * 0.5;
+        const origY = centerY - parentRect.top - cardH * 0.5;
+
+        card.style.left = origX + 'px';
+        card.style.top = origY + 'px';
+        resizeSticker(state);
+        beginCardDrag(event, origX, origY, { pulledFromFolder: true });
+      }
+
+      card.addEventListener('pointerdown', event => {
+        if (event.pointerType === 'mouse' && event.button !== 0) return;
+        if (card.dataset.collected === 'true') return;
+        event.preventDefault();
+
+        // Lock current position into pixel left/top and disable floating animation permanently
+        let floatY = 0;
+        if (!card.classList.contains('is-placed')) {
+          const cs = getComputedStyle(card);
+          const parts = (cs.translate || '').trim().split(/\s+/);
+          if (parts.length >= 2) {
+            floatY = parseFloat(parts[1]) || 0;
+          }
+        }
+        const origX = card.offsetLeft;
+        const origY = card.offsetTop + floatY;
+        beginCardDrag(event, origX, origY, { pulledFromFolder: false });
       });
 
-      card.addEventListener('pointermove', event => {
-        if (state.hovered && !state.held && !state.falling && !state.sticking && event.pointerType !== 'touch') {
+      function onPointerMove(event) {
+        if (state.hovered && !state.held && !state.falling && !state.sticking && !state.absorbing && event.pointerType !== 'touch') {
           updateHoverCornerAngle(event);
           if (!state.rafId) drawSticker(state);
         }
@@ -2068,7 +2474,13 @@
         state.lastVelY = vy;
         state.targetTiltY = clamp(vx * DRAG_TILT_SENSITIVITY, -maxTilt, maxTilt);
         state.targetTiltX = clamp(-vy * DRAG_TILT_SENSITIVITY, -maxTilt, maxTilt);
-      });
+
+        if (heroFolderEl) {
+          heroFolderEl.classList.toggle('is-drag-over', state.dragDist >= 6 && isOverHeroFolder(event.clientX, event.clientY, state));
+        }
+      }
+
+      card.addEventListener('pointermove', onPointerMove);
 
       function startDropSequence(releaseDx, releaseDy) {
         state.peeling = false;
@@ -2099,8 +2511,11 @@
         }
 
         const capturedId = state.pointerId;
+        const wasPulledFromFolder = state.pulledFromFolder;
         state.held = false;
         state.pointerId = null;
+        state.pulledFromFolder = false;
+        detachWindowFallback();
 
         if (capturedId !== null) {
           try {
@@ -2132,6 +2547,7 @@
         state.rawVx = 0;
         card.classList.remove('is-dragging');
         document.body.classList.remove('is-dragging-sticker');
+        if (heroFolderEl) heroFolderEl.classList.remove('is-drag-over');
 
         state.suppressClick = true;
         clearTimeout(state.suppressClickTimer);
@@ -2140,14 +2556,66 @@
         }, 320);
 
         if (event && event.type === 'pointerup' && state.dragDist < 6) {
+          if (wasPulledFromFolder) {
+            restoreCardToHero(true);
+            return;
+          }
           resetTapImmediate(state);
-          hasNavigatedFromHero = true;
-          goToSection('services', { historyMode: 'push' });
           return;
         }
 
         if (event && (event.type === 'pointercancel' || event.type === 'lostpointercapture' || event.type === 'blur')) {
           startDropSequence(state.grabDx, -Math.abs(state.grabDy || 1) - 10);
+          return;
+        }
+
+        const droppedOnFolder = Boolean(event && event.type === 'pointerup' && state.dragDist >= 6 && isOverHeroFolder(dropClientX, dropClientY, state));
+        if (droppedOnFolder) {
+          const projectVal = card.dataset.project || '';
+          const captionEl = card.querySelector('.market-caption');
+          const labelVal = captionEl ? captionEl.textContent.trim() : (projectVal === 'Other' ? 'Creative Consulting' : projectVal);
+          const imgSrc = img.getAttribute('src') || '';
+
+          if (state.rafId) {
+            cancelAnimationFrame(state.rafId);
+            state.rafId = null;
+          }
+          state.absorbing = false;
+          state.absorbProgress = 0;
+          state.peeling = false;
+          state.falling = false;
+          state.sticking = false;
+          state.uHeld = 0;
+          state.peel = 0;
+          state.lift = 0;
+          state.cup = 0;
+          state.displayScale = REST_SCALE;
+          state.velX = 0;
+          state.velY = 0;
+          state.rawVx = 0;
+          state.airX = 0;
+          state.airY = 0;
+          state.swingAngle = 0;
+          state.dragTiltX = 0;
+          state.dragTiltY = 0;
+          state.targetTiltX = 0;
+          state.targetTiltY = 0;
+          state.hovered = false;
+          state.pasting = 0;
+          state.inner.style.transform = '';
+          card.dataset.collected = 'true';
+          card.classList.add('is-collected');
+          card.classList.remove('is-dragging', 'is-settling');
+          card.style.opacity = '';
+          card.style.pointerEvents = '';
+
+          addHeroService(
+            projectVal,
+            labelVal,
+            imgSrc,
+            () => restoreCardToHero(true),
+            pullOutFromPocket
+          );
           return;
         }
 
@@ -2170,8 +2638,7 @@
           return;
         }
         event.preventDefault();
-        hasNavigatedFromHero = true;
-        goToSection('services', { historyMode: 'push' });
+        event.stopPropagation();
       });
 
       stickerStates.push(state);
@@ -2218,11 +2685,13 @@
     }
 
     const collageEl = document.querySelector('.marketplace-collage');
-    if (collageEl && typeof ResizeObserver === 'function') {
+    const heroGridEl = document.querySelector('.hero-grid');
+    if ((collageEl || heroGridEl) && typeof ResizeObserver === 'function') {
       const ro = new ResizeObserver(() => {
         requestAnimationFrame(resizeAllStickers);
       });
-      ro.observe(collageEl);
+      if (collageEl) ro.observe(collageEl);
+      if (heroGridEl) ro.observe(heroGridEl);
     }
   }
 
