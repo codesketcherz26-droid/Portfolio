@@ -1609,8 +1609,12 @@
 
       const viewLeft = Math.max(heroRect.left, 0);
       const viewRight = Math.min(heroRect.right, window.innerWidth || heroRect.right);
-      const viewTop = Math.max(heroRect.top, 0);
+      const rawTop = Math.max(heroRect.top, 0);
       const viewBottom = Math.min(heroRect.bottom, window.innerHeight || heroRect.bottom);
+
+      const headerH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 0;
+      const headerSafeTop = heroRect.top + headerH;
+      const viewTop = headerSafeTop + cardH + pad * 2 < viewBottom ? Math.max(rawTop, headerSafeTop) : rawTop;
 
       const footerEl = heroEl.querySelector('.hero-footer');
       const footerTop = footerEl ? footerEl.getBoundingClientRect().top : viewBottom;
@@ -2083,6 +2087,7 @@
       state.pasting = 0;
       state.sheenStrength = 0.26;
       state.card.classList.remove('is-dragging', 'is-settling');
+      state.card.style.touchAction = '';
       state.card.style.opacity = '';
       state.card.style.pointerEvents = '';
       state.inner.style.transform = '';
@@ -2331,6 +2336,7 @@
         card.style.right = '';
         card.style.bottom = '';
         card.style.zIndex = '';
+        card.style.touchAction = '';
         card.style.opacity = '';
         card.style.pointerEvents = '';
         resetTapImmediate(state);
@@ -2411,6 +2417,7 @@
         card.style.zIndex = String(topZ);
         card.classList.remove('is-settling');
         card.classList.add('is-dragging');
+        card.style.touchAction = 'none';
         document.body.classList.add('is-dragging-sticker');
 
         state.peel = 0.12;
@@ -2441,10 +2448,13 @@
         state.targetTiltX = 0;
         state.targetTiltY = 0;
 
-        state.dragStartX = event.clientX;
-        state.dragStartY = event.clientY;
-        state.lastMoveX = event.clientX;
-        state.lastMoveY = event.clientY;
+        const initBounds = getHeroDragBounds(card, parentRect);
+        const initPtrX = clamp(event.clientX, initBounds.viewLeft, initBounds.viewRight);
+        const initPtrY = clamp(event.clientY, initBounds.viewTop, initBounds.safeBottom);
+        state.dragStartX = initPtrX;
+        state.dragStartY = initPtrY;
+        state.lastMoveX = initPtrX;
+        state.lastMoveY = initPtrY;
         state.lastMoveTime = performance.now();
         state.dragDist = 0;
 
@@ -2480,6 +2490,7 @@
         if (event.pointerType === 'mouse' && event.button !== 0) return;
         if (card.dataset.collected === 'true') return;
         event.preventDefault();
+        card.style.touchAction = 'none';
 
         // Lock current position into pixel left/top and disable floating animation permanently
         let floatY = 0;
@@ -2621,15 +2632,16 @@
         state.dropMaxTop = clampedDrop.bounds.maxTop;
         state.dropLeft = clampedDrop.left;
         state.dropTop = clampedDrop.top;
-        if (!clampedDrop.wasClamped) {
-          card.style.left = state.dropLeft.toFixed(2) + 'px';
-          card.style.top = state.dropTop.toFixed(2) + 'px';
-        }
+        state.dropStartLeft = clamp(state.dropStartLeft, clampedDrop.bounds.minLeft, clampedDrop.bounds.maxLeft);
+        state.dropStartTop = clamp(state.dropStartTop, clampedDrop.bounds.minTop, clampedDrop.bounds.maxTop);
+        card.style.left = state.dropLeft.toFixed(2) + 'px';
+        card.style.top = state.dropTop.toFixed(2) + 'px';
         state.dragDist = Math.hypot(dropClientX - state.dragStartX, dropClientY - state.dragStartY);
 
         state.velX = 0;
         state.velY = 0;
         state.rawVx = 0;
+        card.style.touchAction = '';
         card.classList.remove('is-dragging');
         document.body.classList.remove('is-dragging-sticker');
         if (heroFolderEl) heroFolderEl.classList.remove('is-drag-over');

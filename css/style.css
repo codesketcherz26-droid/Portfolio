@@ -710,8 +710,17 @@ h2 .period {
 /* ==========================================================================
    05  HERO
    ========================================================================== */
+/* Hard clip hero frame so dragged stickers never render outside #hero */
+#hero,
+.hero-inner,
+.panel-inner.hero {
+  overflow: clip;
+  overflow-x: clip;
+}
+
 .panel.hero {
   background: var(--bg);
+  overflow: clip;
   overflow-x: clip;
 }
 
@@ -2344,7 +2353,16 @@ body.is-dragging-sticker * {
 }
 
 @media (max-width: 768px) {
-  html, body, main, section, .hero, .panel.hero, .hero-inner.marketplace-hero {
+  html, body, main, section {
+    overflow-x: clip;
+  }
+  #hero,
+  .hero,
+  .panel.hero,
+  .hero-inner,
+  .hero-inner.marketplace-hero,
+  .panel-inner.hero {
+    overflow: clip;
     overflow-x: clip;
   }
   .header-nav {
