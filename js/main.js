@@ -1600,25 +1600,28 @@
 
     function getHeroDragBounds(cardEl, parentRect) {
       const heroEl = document.getElementById('hero') || cardEl.offsetParent || document.body;
+      const heroInnerEl = heroEl.querySelector('.hero-inner') || heroEl;
       const heroRect = heroEl.getBoundingClientRect();
+      const innerRect = heroInnerEl.getBoundingClientRect();
       const cardW = cardEl.offsetWidth || 80;
       const cardH = cardEl.offsetHeight || 88;
       const halfW = cardW * 0.5;
       const halfH = cardH * 0.5;
       const pad = 6;
+      const winW = window.innerWidth || heroRect.right;
+      const winH = window.innerHeight || heroRect.bottom;
 
-      const viewLeft = Math.max(heroRect.left, 0);
-      const viewRight = Math.min(heroRect.right, window.innerWidth || heroRect.right);
-      const rawTop = Math.max(heroRect.top, 0);
-      const viewBottom = Math.min(heroRect.bottom, window.innerHeight || heroRect.bottom);
+      const viewLeft = Math.max(heroRect.left, innerRect.left, 0);
+      const viewRight = Math.min(heroRect.right, innerRect.right, winW);
+      const rawTop = Math.max(heroRect.top, innerRect.top, 0);
 
       const headerH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 0;
       const headerSafeTop = heroRect.top + headerH;
-      const viewTop = headerSafeTop + cardH + pad * 2 < viewBottom ? Math.max(rawTop, headerSafeTop) : rawTop;
 
       const footerEl = heroEl.querySelector('.hero-footer');
-      const footerTop = footerEl ? footerEl.getBoundingClientRect().top : viewBottom;
-      const safeBottom = footerTop > viewTop + cardH + pad * 2 ? Math.min(viewBottom, footerTop) : viewBottom;
+      const footerTop = footerEl ? footerEl.getBoundingClientRect().top : heroRect.bottom;
+      const safeBottom = Math.min(heroRect.bottom, footerTop > heroRect.top ? footerTop : heroRect.bottom, winH);
+      const viewTop = headerSafeTop + cardH + pad * 2 < safeBottom ? Math.max(rawTop, headerSafeTop) : rawTop;
 
       const minCenterX = viewLeft + halfW + pad;
       const maxCenterX = viewRight - halfW - pad;

@@ -2321,13 +2321,16 @@ body.is-dragging-sticker * {
 
 /* Tablet and smaller desktop: lock horizontal overflow and wrap hero bottom strip */
 @media (max-width: 1024px) {
-  html, body, main, section, .panel.hero, .hero-inner.marketplace-hero {
+  html, body, main, section {
     overflow-x: clip;
   }
-  .panel.hero {
-    overflow-y: auto;
+  .panel.hero,
+  .hero-inner.marketplace-hero {
+    overflow: clip;
+    overflow-x: clip;
   }
   .hero-inner.marketplace-hero {
+    height: 100%;
     max-width: 100%;
   }
   .hero-footer {
@@ -2489,7 +2492,9 @@ body.is-dragging-sticker * {
 /* Mobile & Compact Tablet Hero Single-Viewport Layout (<= 768px) */
 @media (max-width: 768px) {
   .hero-inner.marketplace-hero {
+    height: 100%;
     min-height: 100%;
+    overflow: clip;
     padding: calc(var(--header-h) + 4px) var(--gutter) 8px;
     gap: 6px;
     justify-content: space-between;
