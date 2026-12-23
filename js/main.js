@@ -1398,8 +1398,7 @@
       cards.forEach(card => {
         card.addEventListener('click', event => {
           event.preventDefault();
-          hasNavigatedFromHero = true;
-          goToSection('services', { historyMode: 'push' });
+          event.stopPropagation();
         });
       });
       return;
@@ -1604,10 +1603,11 @@
       const fr = heroFolderEl.getBoundingClientRect();
       if (!fr.width || !fr.height) return false;
       const pad = 16;
+      const topPad = 24;
       if (
         clientX >= fr.left - pad &&
         clientX <= fr.right + pad &&
-        clientY >= fr.top - pad &&
+        clientY >= fr.top - topPad &&
         clientY <= fr.bottom + pad
       ) {
         return true;
@@ -2039,8 +2039,7 @@
     function attachFallbackClick(card) {
       card.addEventListener('click', event => {
         event.preventDefault();
-        hasNavigatedFromHero = true;
-        goToSection('services', { historyMode: 'push' });
+        event.stopPropagation();
       });
     }
 
@@ -2562,8 +2561,6 @@
             return;
           }
           resetTapImmediate(state);
-          hasNavigatedFromHero = true;
-          goToSection('services', { historyMode: 'push' });
           return;
         }
 
@@ -2641,8 +2638,7 @@
           return;
         }
         event.preventDefault();
-        hasNavigatedFromHero = true;
-        goToSection('services', { historyMode: 'push' });
+        event.stopPropagation();
       });
 
       stickerStates.push(state);
