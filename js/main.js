@@ -1171,22 +1171,35 @@
       heroPocketFilled.hidden = !hasItems;
     }
     if (heroPocketStatus) {
-      heroPocketStatus.textContent = count === 1 ? '1 service collected' : count + ' services collected';
+      heroPocketStatus.textContent = count === 1 ? 'service collected' : 'services collected';
     }
     if (heroFolderStack) {
       heroFolderStack.innerHTML = '';
+      heroFolderStack.dataset.count = String(count);
+      const validItems = selectedHeroServices.filter(item => Boolean(item.imgSrc));
+      const frontLimit = 4;
+      const frontItems = validItems.slice(0, frontLimit);
+      const backItems = validItems.slice(frontLimit);
+      heroFolderStack.dataset.tiered = backItems.length > 0 ? 'true' : 'false';
       heroFolderStack.hidden = !hasItems;
-      selectedHeroServices.forEach(item => {
-        if (!item.imgSrc) return;
+
+      function buildMiniCard(item, tier, backIndex, backCount) {
         const mini = document.createElement('button');
         mini.type = 'button';
         mini.className = 'hero-folder-mini-card';
+        mini.dataset.tier = tier;
         mini.title = 'Drag or tap to pull ' + item.label + ' back to hero';
         mini.setAttribute('aria-label', 'Pull ' + item.label + ' out of folder');
+        if (tier === 'back' && backCount > 4 && backIndex > 0) {
+          const tighten = Math.min(48, 28 + (backCount - 4) * 5);
+          mini.style.marginLeft = -tighten + 'px';
+        }
         const thumb = document.createElement('img');
         thumb.src = item.imgSrc;
         thumb.alt = item.label;
-        thumb.decoding = 'async';
+        thumb.loading = 'eager';
+        thumb.decoding = 'sync';
+        thumb.draggable = false;
         mini.appendChild(thumb);
 
         mini.addEventListener('pointerdown', ev => {
@@ -1209,8 +1222,28 @@
             removeHeroService(item.project);
           }
         });
-        heroFolderStack.appendChild(mini);
-      });
+        return mini;
+      }
+
+      if (backItems.length > 0) {
+        const backRow = document.createElement('div');
+        backRow.className = 'hero-folder-row hero-folder-row--back';
+        backRow.dataset.rowCount = String(Math.min(backItems.length, 4));
+        backItems.forEach((item, idx) => {
+          backRow.appendChild(buildMiniCard(item, 'back', idx, backItems.length));
+        });
+        heroFolderStack.appendChild(backRow);
+      }
+
+      if (frontItems.length > 0) {
+        const frontRow = document.createElement('div');
+        frontRow.className = 'hero-folder-row hero-folder-row--front';
+        frontRow.dataset.rowCount = String(frontItems.length);
+        frontItems.forEach((item, idx) => {
+          frontRow.appendChild(buildMiniCard(item, 'front', idx, frontItems.length));
+        });
+        heroFolderStack.appendChild(frontRow);
+      }
     }
     if (contactAttachedWrap && contactAttachedChips) {
       contactAttachedChips.innerHTML = '';
@@ -1570,7 +1603,7 @@
       if (!heroFolderEl) return false;
       const fr = heroFolderEl.getBoundingClientRect();
       if (!fr.width || !fr.height) return false;
-      const pad = 12;
+      const pad = 16;
       if (
         clientX >= fr.left - pad &&
         clientX <= fr.right + pad &&
@@ -1582,7 +1615,7 @@
       const sr = state.art.getBoundingClientRect();
       const overlapX = Math.max(0, Math.min(sr.right, fr.right) - Math.max(sr.left, fr.left));
       const overlapY = Math.max(0, Math.min(sr.bottom, fr.bottom) - Math.max(sr.top, fr.top));
-      return overlapX > sr.width * 0.28 && overlapY > sr.height * 0.25;
+      return overlapX > sr.width * 0.24 && overlapY > sr.height * 0.20;
     }
 
     function resizeSticker(state) {
@@ -2546,6 +2579,39 @@
           const labelVal = captionEl ? captionEl.textContent.trim() : (projectVal === 'Other' ? 'Creative Consulting' : projectVal);
           const imgSrc = img.getAttribute('src') || '';
 
+          if (state.rafId) {
+            cancelAnimationFrame(state.rafId);
+            state.rafId = null;
+          }
+          state.absorbing = false;
+          state.absorbProgress = 0;
+          state.peeling = false;
+          state.falling = false;
+          state.sticking = false;
+          state.uHeld = 0;
+          state.peel = 0;
+          state.lift = 0;
+          state.cup = 0;
+          state.displayScale = REST_SCALE;
+          state.velX = 0;
+          state.velY = 0;
+          state.rawVx = 0;
+          state.airX = 0;
+          state.airY = 0;
+          state.swingAngle = 0;
+          state.dragTiltX = 0;
+          state.dragTiltY = 0;
+          state.targetTiltX = 0;
+          state.targetTiltY = 0;
+          state.hovered = false;
+          state.pasting = 0;
+          state.inner.style.transform = '';
+          card.dataset.collected = 'true';
+          card.classList.add('is-collected');
+          card.classList.remove('is-dragging', 'is-settling');
+          card.style.opacity = '';
+          card.style.pointerEvents = '';
+
           addHeroService(
             projectVal,
             labelVal,
@@ -2553,28 +2619,6 @@
             () => restoreCardToHero(true),
             pullOutFromPocket
           );
-
-          const pocketEl = (heroFolderEl && heroFolderEl.querySelector('.hero-folder-stack')) || heroFolderEl;
-          const fr = pocketEl.getBoundingClientRect();
-          state.dropStartLeft = state.dropLeft;
-          state.dropStartTop = state.dropTop;
-          state.absorbLeft = fr.left + fr.width * 0.5 - parentRect.left - card.offsetWidth * 0.5;
-          state.absorbTop = fr.top + fr.height * 0.4 - parentRect.top - card.offsetHeight * 0.5;
-          state.dropStartHeld = Math.max(state.uHeld, 0.35);
-          state.dropStartPeel = state.peel;
-          state.dropStartLift = Math.max(state.lift, 0.5);
-          state.dropStartScale = state.displayScale;
-          state.dropStartSwing = state.swingAngle;
-          state.dropStartTiltX = state.dragTiltX;
-          state.dropStartTiltY = state.dragTiltY;
-          state.absorbing = true;
-          state.absorbProgress = 0;
-          state.peeling = false;
-          state.falling = false;
-          state.sticking = false;
-          card.style.pointerEvents = 'none';
-          card.classList.add('is-settling');
-          ensureLoop(state);
           return;
         }
 

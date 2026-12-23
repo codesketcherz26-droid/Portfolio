@@ -245,7 +245,6 @@
 <svg aria-hidden="true" class="hero-pocket-back-svg" preserveaspectratio="none" viewbox="0 0 264 196">
 <path class="hero-pocket-back-path" d="M18 1 H88 C98 1 104 6 112 15 L120 23 H246 C255.4 23 263 30.6 263 40 V178 C263 187.4 255.4 195 246 195 H18 C8.6 195 1 187.4 1 178 V18 C1 8.6 8.6 1 18 1 Z"></path>
 </svg>
-<span aria-label="Selected services count" class="hero-folder-count" hidden="" id="heroFolderCount">0</span>
 <div aria-live="polite" class="hero-folder-stack" hidden="" id="heroFolderStack"></div>
 <div class="hero-pocket-front">
 <button aria-label="Open contact form" class="hero-pocket-empty" id="heroPocketEmpty" type="button">
@@ -258,7 +257,10 @@
 <span class="hero-folder-hint" id="heroFolderHint">Build your project bundle</span>
 </button>
 <div class="hero-pocket-filled" hidden="" id="heroPocketFilled">
-<span class="hero-pocket-status" id="heroPocketStatus">1 service ready</span>
+<div class="hero-pocket-meta">
+<span aria-label="Selected services count" class="hero-folder-count" hidden="" id="heroFolderCount">0</span>
+<span class="hero-pocket-status" id="heroPocketStatus">service collected</span>
+</div>
 <button class="hero-folder-cta" id="heroFolderCta" type="button">
 <span>Open in Contact</span>
 <span aria-hidden="true" class="hero-folder-cta-arrow">↗</span>
