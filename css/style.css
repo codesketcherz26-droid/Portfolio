@@ -2161,7 +2161,7 @@ body.is-dragging-sticker * {
 /* Flat Crisp Brand Yellow Back-to-Top Pill (No Glow or Halo) */
 .footer-back-to-top {
   margin-left: auto;
-  align-self: center;
+  align-self: flex-end;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2214,12 +2214,11 @@ body.is-dragging-sticker * {
 .highlight-motto { color: var(--footer-accent); }
 
 .footer-bottom-bar { margin-top: var(--s-5); padding-top: var(--s-4); border-top: 1px solid var(--footer-line); overflow-x: clip; }
-.footer-bottom-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3); }
-.footer-legal-links { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-3); }
+.footer-bottom-row { display: flex; flex-direction: column-reverse; align-items: stretch; gap: var(--s-3); }
+.footer-legal-links { align-self: flex-start; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-3); }
 .footer-legal-links .bottom-separator { color: var(--footer-muted); opacity: 0.65; }
 .footer-legal-links a { font-size: 0.8125rem; font-weight: 500; line-height: 1.4; color: var(--footer-muted); opacity: 0.78; text-decoration: none; transition: color var(--t-fast) ease, opacity var(--t-fast) ease; }
 .footer-legal-links a:hover { color: var(--footer-accent); opacity: 1; text-decoration: underline; text-underline-offset: 3px; }
-@media (max-width: 640px) { .footer-bottom-row { justify-content: space-between; } }
 
 
 /* ==========================================================================
@@ -2447,19 +2446,18 @@ body.is-dragging-sticker * {
     padding-bottom: calc(var(--s-5) + env(safe-area-inset-bottom, 0px));
   }
   .footer-bottom-row {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
+    flex-direction: column-reverse;
+    align-items: stretch;
     gap: var(--s-3);
   }
   .footer-legal-links {
-    align-self: center;
+    align-self: flex-start;
   }
   .footer-back-to-top {
-    align-self: center;
+    align-self: flex-end;
     margin-left: auto;
-    min-height: 38px;
-    padding: 0 14px;
+    min-height: 40px;
+    padding: 0 16px;
   }
 }
 
@@ -2701,7 +2699,7 @@ body.is-dragging-sticker * {
   .section-next-wrap { justify-content: stretch; }
   .cs-next-trigger { width: 100%; justify-content: center; }
 
-  /* Compact footer: clean hierarchy, single-column nav, balanced bottom bar */
+  /* Compact footer: clean hierarchy, single-column nav, Back to Top above legal row */
   .section-footer { padding-top: var(--s-6); }
   .footer-main-grid { grid-template-columns: 1fr; gap: var(--s-5); }
   .footer-brand-col { grid-column: auto; }
@@ -2723,10 +2721,10 @@ body.is-dragging-sticker * {
   .footer-social-wrapper { gap: var(--s-2); }
   .footer-social-grid { gap: 10px; }
   .footer-social-icon { width: 42px; height: 42px; }
-  .footer-bottom-row { gap: 8px; }
-  .footer-legal-links { gap: 4px 8px; }
-  .footer-legal-links a { font-size: 0.75rem; }
-  .footer-back-to-top { min-height: 36px; padding: 0 14px; font-size: 0.625rem; letter-spacing: 0.08em; }
+  .footer-bottom-row { gap: var(--s-3); }
+  .footer-legal-links { gap: var(--s-1) var(--s-3); }
+  .footer-legal-links a { font-size: 0.8125rem; }
+  .footer-back-to-top { min-height: 40px; padding: 0 16px; font-size: 0.6875rem; letter-spacing: 0.1em; }
   .footer-bottom-bar { margin-top: var(--s-5); padding-top: var(--s-4); }
 }
 
@@ -2761,9 +2759,6 @@ body.is-dragging-sticker * {
   .nav-item::after { left: 4px; right: 4px; }
   .marketplace-proof { font-size: 0.5625rem; }
   .hero-social-icon { width: 25px; height: 25px; }
-  .footer-legal-links { gap: 2px 6px; }
-  .footer-legal-links a { font-size: 0.6875rem; }
-  .footer-back-to-top { min-height: 34px; padding: 0 12px; letter-spacing: 0.06em; }
 }
 
 /* Short laptop screens: keep the hero inside one view */
